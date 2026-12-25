@@ -1,610 +1,433 @@
 <!doctype html>
-<html lang="ko" data-wide>
+<html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="날마다 영업 라디오(Daily Sales Radio) 공개 방송을 키워드로 바로 찾는 독립 검색 아카이브 (프로토타입)">
-<title>날마다 영업 라디오 아카이브</title>
+<meta name="description" content="날마다 영업 라디오(Daily Sales Radio) 공개 방송을 한눈에 보고 키워드로 바로 찾는 독립 아카이브">
+<title>날마다 영업 라디오</title>
 <style>
-:root{
-  --ground:#F6F7F9;
-  --card:#FFFFFF;
-  --fill:#F3F4F6;
-  --text:#111214;
-  --quiet:#5F656D;
-  --faint:#6E747C;
-  --key:#000000;
-  --on-key:#FFFFFF;
-  --scrim:rgb(0 0 0 / .42);
-  --shadow:0 8px 28px rgb(0 0 0 / .14);
-  --r:20px;
-  --r-s:12px;
+:root {
+  --bg: #F5F6F8;
+  --surface: #FFFFFF;
+  --fill: #EEF0F3;
+  --text: #111318;
+  --muted: #606773;
+  --accent: #181A1F;
+  --on-accent: #FFFFFF;
+  --brand: #D97706;
+  --border: #E5E7EB;
+  --shadow: 0 10px 30px rgba(0,0,0,.08);
+  --r: 18px;
 }
-@media (prefers-color-scheme: dark){
-  :root{
-    --ground:#101114;
-    --card:#1B1D22;
-    --fill:rgb(255 255 255 / .07);
-    --text:#F4F5F7;
-    --quiet:#B6BAC4;
-    --faint:#8A9099;
-    --key:#F4F5F7;
-    --on-key:#111214;
-    --scrim:rgb(0 0 0 / .62);
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0F1115;
+    --surface: #181B22;
+    --fill: #232732;
+    --text: #F4F5F7;
+    --muted: #A1A8B5;
+    --accent: #F4F5F7;
+    --on-accent: #111318;
+    --brand: #F59E0B;
+    --border: #262B36;
+    --shadow: 0 12px 32px rgba(0,0,0,.45);
   }
 }
-*,*::before,*::after{box-sizing:border-box}
-[hidden]{display:none !important}
-html{-webkit-text-size-adjust:100%}
-body{
-  margin:0;
-  background:var(--ground);
-  color:var(--text);
-  font-family:Pretendard, system-ui, sans-serif;
-  font-size:15px;
-  line-height:1.5;
-  font-variant-numeric:tabular-nums;
-  word-break:keep-all;
-  overflow-wrap:break-word;
-  -webkit-tap-highlight-color:transparent;
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+  word-break: keep-all;
+  -webkit-tap-highlight-color: transparent;
 }
-body.locked{overflow:hidden}
-button{appearance:none;border:0;background:none;font:inherit;color:inherit;cursor:pointer;padding:0;-webkit-appearance:none}
-input{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--key);outline-offset:2px}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px calc(8px + env(safe-area-inset-bottom))}
-@media (min-width:700px){ .wrap{padding-left:24px;padding-right:24px} }
+body.locked { overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+button { appearance: none; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 16px calc(32px + env(safe-area-inset-bottom)); }
 
-/* header */
-.head{padding:22px 2px 4px}
-.head-top{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{margin:0;font-size:24px;line-height:1.2;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
-@media (min-width:700px){ h1{font-size:28px} }
-.count{margin:0 0 0 auto;font-size:13px;color:var(--quiet);white-space:nowrap}
-.sub{margin:6px 0 0;font-size:13.5px;color:var(--quiet)}
-
-/* sticky search + corner chips */
-.sticky{position:sticky;top:0;z-index:30;background:var(--ground);padding:8px 0 6px}
-.sticky-in{max-width:1080px;margin:0 auto;padding:0 16px;display:flex;flex-direction:column;gap:8px}
-@media (min-width:700px){ .sticky-in{padding:0 24px} }
-.search{position:relative;display:flex;align-items:center;background:var(--card);border-radius:999px;height:48px;box-shadow:0 0 0 0 transparent;transition:box-shadow 120ms ease-out}
-.search:focus-within{box-shadow:0 0 0 2px var(--key)}
-.search svg{position:absolute;left:16px;width:18px;height:18px;color:var(--quiet);pointer-events:none}
-.search input{flex:1;min-width:0;height:100%;border:0;background:transparent;padding:0 44px 0 44px;font-size:16px;border-radius:999px;outline:none}
-.search input::placeholder{color:var(--faint)}
-.search input::-webkit-search-cancel-button{-webkit-appearance:none;appearance:none}
-.clear{position:absolute;right:4px;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;line-height:1;color:var(--quiet);transition:transform 120ms ease-out}
-.clear:active{transform:scale(.94)}
-
-/* chip rows */
-.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0;min-width:0;max-width:100%}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--text);font-size:14px;white-space:nowrap;transition:transform 120ms ease-out, background-color 120ms ease-out}
-.chip:active{transform:scale(.97)}
-.chip .n{font-size:12px;color:var(--quiet);font-variant-numeric:tabular-nums}
-.chip[aria-pressed="true"], .chip[aria-selected="true"]{background:var(--key);color:var(--on-key)}
-.chip[aria-pressed="true"] .n, .chip[aria-selected="true"] .n{color:var(--on-key);opacity:.72}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dot,var(--quiet));flex:none}
-@media (prefers-color-scheme: dark){ .dot{background:var(--dot-dark,var(--quiet))} }
-
-.quick{display:flex;align-items:center;gap:8px;margin:8px -16px 0;padding:0 16px}
-@media (min-width:700px){ .quick{margin:8px -24px 0;padding:0 24px} }
-.quick-label{flex:none;font-size:12.5px;color:var(--quiet)}
-.quick .chips{flex:1;min-width:0}
-
-.toolbar{display:flex;align-items:center;gap:10px;margin:12px 0 2px;flex-wrap:wrap}
-.seg{display:inline-flex;background:var(--fill);border-radius:999px;padding:2px}
-.seg-btn{min-height:44px;padding:0 14px;border-radius:999px;font-size:13.5px;color:var(--quiet);transition:transform 120ms ease-out, background-color 120ms ease-out, color 120ms ease-out}
-.seg-btn:active{transform:scale(.97)}
-.seg-btn[aria-pressed="true"]{background:var(--card);color:var(--text);font-weight:600}
-.result{margin:0 0 0 auto;font-size:12.5px;color:var(--quiet)}
-
-/* list */
-main{padding-top:8px}
-.list{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
-@media (min-width:700px){ .list{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px} }
-.card.ep{display:flex;flex-direction:column;gap:6px;width:100%;text-align:left;background:var(--card);border-radius:var(--r);padding:14px 16px;transition:transform 120ms ease-out}
-.card.ep:active{transform:scale(.985)}
-.ep-top{display:flex;align-items:center;gap:8px;min-width:0}
-.ctag{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--quiet);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.ep-top .date{margin-left:auto;font-size:12.5px;color:var(--quiet);white-space:nowrap}
-.ep-title{font-size:15.5px;font-weight:600;line-height:1.42;text-wrap:balance;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.ep-meta{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;font-size:12.5px;color:var(--quiet)}
-.ep-meta .sep{opacity:.55}
-.favmark{margin-left:auto;font-size:12px;color:var(--text);background:var(--fill);border-radius:999px;padding:2px 8px;white-space:nowrap}
-.group-head{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:700;margin:20px 2px 8px;letter-spacing:-.01em}
-.group-head .n{font-size:12.5px;font-weight:500;color:var(--quiet)}
-.group-head:first-child{margin-top:4px}
-
-.empty{padding:44px 8px;text-align:center;color:var(--quiet);font-size:14.5px}
-.empty p{margin:0 0 14px}
-.empty .btn{display:inline-flex}
-
-.foot{padding:30px 4px 26px;text-align:center;font-size:12.5px;color:var(--quiet)}
-
-/* buttons */
-.btn{appearance:none;border:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:46px;padding:0 18px;border-radius:999px;font-size:15px;font-weight:600;transition:transform 120ms ease-out, background-color 120ms ease-out;text-decoration:none;white-space:nowrap}
-.btn:active{transform:scale(.97)}
-.btn.primary{background:var(--key);color:var(--on-key);flex:1.35}
-.btn.ghost{background:var(--fill);color:var(--text);flex:1}
-.btn.ghost[aria-pressed="true"]{background:var(--key);color:var(--on-key)}
-.btn.small{min-height:44px;font-size:14px;padding:0 16px;font-weight:600;background:var(--fill);color:var(--text)}
-
-/* scrim + sheet */
-.scrim{position:fixed;inset:0;z-index:40;background:var(--scrim);opacity:0;transition:opacity 180ms ease-out}
-.scrim.show{opacity:1}
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;max-height:92dvh;background:var(--ground);border-radius:var(--r) var(--r) 0 0;box-shadow:var(--shadow);transform:translateY(100%);transition:transform 220ms ease-out;overflow:hidden}
-.sheet.open{transform:translateY(0)}
-@media (min-width:700px){
-  .sheet{left:50%;right:auto;bottom:auto;top:50%;width:min(660px, calc(100vw - 48px));max-height:86dvh;border-radius:24px;transform:translate(-50%,-46%) scale(.98);opacity:0;transition:transform 200ms ease-out, opacity 160ms ease-out}
-  .sheet.open{transform:translate(-50%,-50%) scale(1);opacity:1}
+/* Header */
+.top {
+  position: sticky; top: 0; z-index: 30;
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
 }
-.sheet-head{display:flex;align-items:center;gap:8px;padding:12px 12px 0 20px}
-.sheet-head .ctag{font-size:13px}
-.icon-btn{width:44px;height:44px;margin-left:auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1;color:var(--quiet);background:var(--fill);transition:transform 120ms ease-out;flex:none}
-.icon-btn:active{transform:scale(.94)}
-.sheet-scroll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:2px 20px 20px}
-.sheet h2{margin:6px 0 8px;font-size:20px;line-height:1.35;letter-spacing:-.015em;font-weight:800;text-wrap:balance}
-.sheet-meta{margin:0;font-size:13px;color:var(--quiet);display:flex;flex-wrap:wrap;gap:2px 6px}
-.sheet-cast{margin:4px 0 0;font-size:13.5px;color:var(--quiet)}
-.sheet-summary{margin:16px 0 0;font-size:15.5px;line-height:1.62}
-.sheet h3{margin:22px 0 8px;font-size:13px;font-weight:600;color:var(--quiet);letter-spacing:.01em}
-details.more{margin-top:12px}
-details summary{cursor:pointer;list-style:none;min-height:44px;display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--quiet);font-weight:600;user-select:none}
-details summary::-webkit-details-marker{display:none}
-details summary::before{content:"＋";font-size:13px;width:14px;text-align:center}
-details[open] summary::before{content:"－"}
-.more-body{margin:2px 0 0;font-size:14px;line-height:1.62;color:var(--text);white-space:pre-wrap}
-.kw{display:flex;flex-wrap:wrap;gap:8px}
-.kw-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--card);font-size:13.5px;color:var(--text);transition:transform 120ms ease-out}
-.kw-chip:active{transform:scale(.97)}
-ol.pts{margin:0;padding-left:20px;display:grid;gap:10px;font-size:14.5px;line-height:1.58}
-ol.tl{list-style:none;margin:2px 0 0;padding:0;display:grid;gap:2px}
-ol.tl li{display:flex;gap:10px;align-items:baseline;padding:6px 0;font-size:13.5px;line-height:1.45}
-ol.tl .t{flex:none;width:44px;color:var(--quiet);font-variant-numeric:tabular-nums;font-size:12.5px}
-ul.src{margin:0;padding-left:18px;display:grid;gap:8px;font-size:13px;line-height:1.5;color:var(--quiet)}
-.sheet-parent{margin:18px 0 0;text-align:left}
-.parent-link{display:inline-flex;align-items:flex-start;gap:6px;min-height:44px;padding:8px 0;font-size:13.5px;line-height:1.5;color:var(--text);text-decoration:underline;text-underline-offset:3px;text-align:left;white-space:normal}
-.sheet-actions{display:flex;gap:10px;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:var(--ground)}
+.top-in {
+  max-width: 980px; margin: 0 auto; padding: 12px 16px;
+  display: flex; flex-direction: column; gap: 10px;
+}
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.brand { font-size: 20px; font-weight: 800; letter-spacing: -.03em; display: flex; align-items: center; gap: 8px; }
+.brand-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); flex: none; }
+.yt-pill {
+  height: 36px; padding: 0 14px; border-radius: 999px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; white-space: nowrap;
+}
+.search-wrap { position: relative; }
+.search-wrap input {
+  width: 100%; height: 44px; border: 1px solid var(--border); border-radius: 999px;
+  background: var(--surface); color: var(--text);
+  padding: 0 42px 0 16px; font-size: 15px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--accent); }
+.clear-btn {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 34px; height: 34px; border-radius: 50%; color: var(--muted);
+  font-size: 20px; display: none; align-items: center; justify-content: center;
+}
+.clear-btn.show { display: flex; }
+
+/* 5 simple tabs */
+.tabs {
+  display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+  padding: 14px 0 10px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex: none; height: 40px; padding: 0 16px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap;
+}
+.tab.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Hero Featured Card */
+.hero {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 22px; overflow: hidden; margin-bottom: 18px;
+  box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .hero { grid-template-columns: 1.15fr 1fr; }
+}
+.hero-thumb {
+  position: relative; aspect-ratio: 16/9; background: #111; overflow: hidden;
+}
+.hero-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hero-badge {
+  position: absolute; left: 12px; top: 12px;
+  background: rgba(17,19,24,.82); color: #fff;
+  font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 999px;
+}
+.hero-dur {
+  position: absolute; right: 10px; bottom: 10px;
+  background: rgba(17,19,24,.85); color: #fff;
+  font-size: 12px; font-weight: 700; padding: 3px 8px; border-radius: 6px;
+}
+.hero-body {
+  padding: 18px; display: flex; flex-direction: column; justify-content: center; gap: 10px;
+}
+.hero-meta { font-size: 13px; color: var(--muted); font-weight: 600; }
+.hero-title { margin: 0; font-size: 20px; line-height: 1.32; font-weight: 800; letter-spacing: -.02em; }
+.hero-desc {
+  margin: 0; font-size: 14px; color: var(--muted);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hero-cta { display: flex; gap: 8px; margin-top: 4px; }
+.btn-primary {
+  flex: 1; height: 46px; border-radius: 12px;
+  background: var(--accent); color: var(--on-accent);
+  font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-sub {
+  height: 46px; padding: 0 16px; border-radius: 12px;
+  background: var(--fill); color: var(--text);
+  font-size: 14px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+
+/* Section count */
+.list-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 6px 2px 10px; font-size: 13px; color: var(--muted); font-weight: 600;
+}
+
+/* Clean Episode Cards */
+.grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+@media (min-width: 720px) {
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+}
+.card {
+  display: flex; gap: 12px; width: 100%; text-align: left;
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 10px;
+  transition: transform 120ms ease;
+}
+.card:active { transform: scale(.985); }
+.thumb {
+  position: relative; width: 128px; aspect-ratio: 16/9; flex: none;
+  border-radius: 12px; overflow: hidden; background: var(--fill);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb-dur {
+  position: absolute; right: 5px; bottom: 5px;
+  background: rgba(17,19,24,.84); color: #fff;
+  font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+}
+.info { min-width: 0; flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 5px; }
+.tag-line { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); font-weight: 600; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.ep-title {
+  font-size: 14.5px; font-weight: 700; line-height: 1.35;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.ep-sub { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+.saved-badge {
+  margin-left: auto; font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px; background: var(--fill); color: var(--text);
+}
+.empty { text-align: center; padding: 48px 16px; color: var(--muted); font-size: 14px; }
+
+/* Footer */
+.foot {
+  margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--border);
+  text-align: center; font-size: 12.5px; color: var(--muted); line-height: 1.7;
+}
+.foot a { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Detail Sheet */
+.scrim { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.48); }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+  max-height: 90dvh; background: var(--surface); border-radius: 22px 22px 0 0;
+  display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--shadow);
+}
+@media (min-width: 720px) {
+  .sheet {
+    left: 50%; right: auto; bottom: auto; top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(620px, calc(100vw - 48px)); border-radius: 22px; max-height: 86dvh;
+  }
+}
+.sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+}
+.close-btn {
+  width: 36px; height: 36px; border-radius: 50%; background: var(--fill);
+  font-size: 20px; display: inline-flex; align-items: center; justify-content: center;
+}
+.sheet-scroll { overflow-y: auto; padding: 16px 18px; display: flex; flex-direction: column; gap: 14px; }
+.sheet-thumb { width: 100%; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; background: var(--fill); }
+.sheet-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sheet-title { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 800; }
+.sheet-meta { margin: 0; font-size: 13px; color: var(--muted); }
+.sheet-sum { margin: 0; font-size: 14.5px; line-height: 1.65; }
+.pts { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.sheet-foot {
+  padding: 12px 18px calc(12px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border); display: flex; gap: 10px;
+}
+[hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header class="head">
-    <div class="head-top">
-      <h1>날마다 영업 라디오</h1>
-      <p class="count" id="totalCount" aria-live="polite"></p>
+<header class="top">
+  <div class="top-in">
+    <div class="brand-row">
+      <div class="brand"><span class="brand-dot"></span>날마다 영업 라디오</div>
+      <a class="yt-pill" href="https://www.youtube.com/@dailysalesradio" target="_blank" rel="noopener">YouTube 채널</a>
     </div>
-    <p class="sub">보험설계사 상담 중 키워드로 바로 찾는 방송 아카이브</p>
-  </header>
-</div>
-
-<div class="sticky">
-  <div class="sticky-in">
-    <label class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path></svg>
-      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="제목·키워드·출처로 찾기" aria-label="방송 검색">
-      <button class="clear" id="qClear" type="button" aria-label="검색어 지우기" hidden>×</button>
-    </label>
-    <div class="chips" id="cornerChips" role="tablist" aria-label="코너별 필터"></div>
+    <div class="search-wrap">
+      <input id="q" type="search" placeholder="키워드 검색 (예: 실손, 오십견, 세법, 판례)">
+      <button id="clearBtn" class="clear-btn" type="button" aria-label="지우기">×</button>
+    </div>
   </div>
-</div>
+</header>
 
 <div class="wrap">
-  <div class="quick">
-    <span class="quick-label">자주 찾는</span>
-    <div class="chips" id="quickChips" aria-label="추천 검색어"></div>
-  </div>
+  <nav class="tabs" id="tabs" aria-label="분류">
+    <button class="tab active" data-cat="all" type="button">전체</button>
+    <button class="tab" data-cat="brief" type="button">브리핑·실전</button>
+    <button class="tab" data-cat="study" type="button">공부·판례</button>
+    <button class="tab" data-cat="story" type="button">위로·주말</button>
+    <button class="tab" data-cat="shorts" type="button">쇼츠</button>
+    <button class="tab" data-cat="saved" type="button">저장한 편</button>
+  </nav>
 
-  <div class="toolbar">
-    <div class="seg" role="group" aria-label="보기 방식">
-      <button class="seg-btn" type="button" data-view="latest" aria-pressed="true">최신순</button>
-      <button class="seg-btn" type="button" data-view="corner" aria-pressed="false">코너별 모아보기</button>
-    </div>
-    <p class="result" id="result" aria-live="polite"></p>
-  </div>
+  <section id="heroWrap"></section>
 
-  <main id="main"></main>
+  <div class="list-head">
+    <span id="countLabel">전체 52편</span>
+    <span>카드를 눌러 요약·출처 보기</span>
+  </div>
+  <main id="list" class="grid"></main>
 
   <footer class="foot">
     날마다 영업 라디오 · Daily Sales Radio 독립 아카이브<br>
-    <a href="https://www.youtube.com/@dailysalesradio" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">YouTube 공식 채널</a> ·
-    <a href="privacy.html" style="color:inherit;text-decoration:underline;text-underline-offset:3px;">개인정보처리방침</a>
+    <a href="https://www.youtube.com/@dailysalesradio" target="_blank" rel="noopener">YouTube 공식 채널</a> ·
+    <a href="privacy.html">개인정보처리방침</a>
   </footer>
 </div>
 
-<div class="scrim" id="scrim" hidden></div>
-<section class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+<div id="scrim" class="scrim" hidden></div>
+<section id="sheet" class="sheet" role="dialog" aria-modal="true" hidden>
   <div class="sheet-head">
-    <span class="ctag" id="sheetCorner"><i class="dot" id="sheetDot"></i><span id="sheetCornerText"></span></span>
-    <button class="icon-btn" id="sheetClose" type="button" aria-label="닫기">×</button>
+    <span id="sheetTag" class="tag-line"></span>
+    <button id="closeBtn" class="close-btn" type="button" aria-label="닫기">×</button>
   </div>
-  <div class="sheet-scroll" id="sheetScroll">
-    <h2 id="sheetTitle"></h2>
-    <p class="sheet-meta" id="sheetMeta"></p>
-    <p class="sheet-cast" id="sheetCast"></p>
-    <p class="sheet-summary" id="sheetSummary"></p>
-    <details class="more" id="sheetMore" hidden>
-      <summary>설명 전문 보기</summary>
-      <p class="more-body" id="sheetBody"></p>
-    </details>
-    <div class="kw" id="sheetKw" style="margin-top:16px"></div>
-    <section id="sheetPointsWrap" hidden>
-      <h3>오늘 챙길 포인트</h3>
-      <ol class="pts" id="sheetPoints"></ol>
-    </section>
-    <details id="sheetTlWrap" hidden>
-      <summary>타임라인 <span id="sheetTlCount"></span></summary>
-      <ol class="tl" id="sheetTl"></ol>
-    </details>
-    <section id="sheetSrcWrap" hidden>
-      <h3>1차 출처</h3>
-      <ul class="src" id="sheetSrc"></ul>
-    </section>
-    <p class="sheet-parent" id="sheetParent" hidden></p>
+  <div class="sheet-scroll">
+    <div class="sheet-thumb"><img id="sheetImg" alt=""></div>
+    <h2 id="sheetTitle" class="sheet-title"></h2>
+    <p id="sheetMeta" class="sheet-meta"></p>
+    <p id="sheetSum" class="sheet-sum"></p>
+    <div id="sheetPtsWrap" hidden>
+      <div style="font-size:13px;font-weight:700;margin-bottom:6px;">오늘 챙길 포인트</div>
+      <ol id="sheetPts" class="pts"></ol>
+    </div>
   </div>
-  <div class="sheet-actions">
-    <button class="btn ghost" id="favBtn" type="button" aria-pressed="false">저장</button>
-    <a class="btn primary" id="ytBtn" href="#" target="_blank" rel="noopener">YouTube에서 듣기</a>
+  <div class="sheet-foot">
+    <button id="favBtn" class="btn-sub" type="button">저장</button>
+    <a id="ytBtn" class="btn-primary" href="#" target="_blank" rel="noopener">YouTube에서 듣기</a>
   </div>
 </section>
 
 <script>
 (function(){
   var DATA = {"meta":{"channel":{"name":"날마다 영업 라디오, Daily Sales Radio","handle":"@dailysalesradio","id":"UC0b_lUk5-_IejTuimiPKx2g","url":"https://www.youtube.com/@dailysalesradio"},"builtAt":"2026-12-25 (KST)","counts":{"total":52,"long":42,"short":10},"corners":[{"key":"아침 브리핑","label":"아침 영업 라디오","dot":"#D97706","dotDark":"#F5A524"},{"key":"수술·치료법","label":"수술·치료법 공부","dot":"#0F766E","dotDark":"#2DD4BF"},{"key":"실전·지식","label":"실전·지식 로테이션","dot":"#1D4ED8","dotDark":"#93C5FD"},{"key":"후원사 특집","label":"후원사 특집","dot":"#A16207","dotDark":"#FCD34D"},{"key":"세법","label":"세법 공부","dot":"#4338CA","dotDark":"#A5B4FC"},{"key":"영업·관리","label":"영업·관리 로테이션","dot":"#15803D","dotDark":"#86EFAC"},{"key":"저녁 위로","label":"저녁 위로·익명 사연","dot":"#7C3AED","dotDark":"#C4B5FD"},{"key":"분쟁사례·판례","label":"분쟁사례·판례 공부","dot":"#BE123C","dotDark":"#FDA4AF"},{"key":"주말 매거진","label":"DJ 봄의 주말 매거진","dot":"#BE185D","dotDark":"#F9A8D4"},{"key":"주말 특집","label":"주말 특집 스페셜","dot":"#0E7490","dotDark":"#67E8F9"},{"key":"인터뷰","label":"선배 설계사 인터뷰","dot":"#9A3412","dotDark":"#FDBA74"},{"key":"응원 프로젝트","label":"세일즈맨 응원 프로젝트 (2023)","dot":"#57534E","dotDark":"#D6D3D1"},{"key":"쇼츠","label":"쇼츠","dot":"#4B5563","dotDark":"#9CA3AF"}],"quickChips":["오십견","수압팽창술","도수치료","세법","판례","실손","연금"]},"episodes":[{"id":"ZSugJgAMJBo","kind":"long","title":"실손보험료 9.2% 인상…3년 반값 전환, 조건을 아는 고객만 줄일 수 있었다","corner":"아침 브리핑","cornerFull":"아침 영업 라디오","date":"2026-12-25","duration":"6:00","durationSec":360,"dj":"여름","expert":null,"guest":null,"summary":"\"내년 실손보험료가 평균 9.2% 오릅니다. 2022년 이후 5년 만에 가장 큰 폭입니다.\" 12월 23일 생명보험협회와 손해보험협회가 내놓은 2027년도 실손의료보험 보험료 조정 안내에 따르면, 내년 실손보험료 전체 평균 인상률은 9.2%(1세대 8%대·2~4세대 9%대·5세대 변동 없음)입니다. 2022년 14.2% → 2024년 1.5% → 2026년 7.8% → 2027년 9.2%로 3년 연속 확대됐습니다.","body":"\"내년 실손보험료가 평균 9.2% 오릅니다. 2022년 이후 5년 만에 가장 큰 폭입니다.\" 12월 23일 생명보험협회와 손해보험협회가 내놓은 2027년도 실손의료보험 보험료 조정 안내에 따르면, 내년 실손보험료 전체 평균 인상률은 9.2%(1세대 8%대·2~4세대 9%대·5세대 변동 없음)입니다. 2022년 14.2% → 2024년 1.5% → 2026년 7.8% → 2027년 9.2%로 3년 연속 확대됐습니다. 다만 이 숫자는 보험사 평균이고, 상품·갱신 주기·나이·성별·보험사 손해율에 따라 실제 인상률은 다릅니다. 금감원과 금융위원회는 2013년 3월 이전 가입 1·2세대(약 1,630만 명)를 대상으로 5세대 전환 시 3년간 50% 할인(2027년 5월 22일까지)하는 계약전환 할인과, 도수치료·비급여 주사제·비급여 MRI/MRA·자기부담률 20% 중 원하는 항목을 선택해 할인받는 선택형 할인특약을 안내하고 있습니다. 60대 여성 1세대 가입자 기준 월 보험료 176,982원이 전환 할인으로 21,620원(-87.8%)까지 줄어드는 예시도 있습니다. 다만 5세대 전환은 비중증 비급여 보장이 줄고 할인은 3년 후 종료되며, 전환 전후 기존 계약을 해지하면 혜택이 사라지므로 부당승환에 주의해야 합니다. 함께 전한 소식 — 자동차보험료 1% 인하 논의(11월 손해율 81.6%, 누적 83.7%, 미확정), 금감원의 보험약관 검증 AI 추진, 코스피 5,246.43(+0.44%), 통합연금포털 11개 기능 개편.","keywords":["실손보험료","급여·비급여","5세대 실손","손해율","도수치료","계약전환 할인","선택형 할인특약","자동차보험료","코스피","연금"],"points":["2027년 실손보험료는 전체 평균 9.2% 오릅니다(1세대 8%대·2~4세대 9%대·5세대 변동 없음). 평균은 평균일 뿐이니 고객에게는 세대와 갱신 시점부터 확인하고, 실제 인상률은 갱신 안내장에서 확인하도록 안내합니다.","2013년 3월 이전 가입 1·2세대(약 1,630만 명)는 5세대 전환 시 3년간 50% 할인(2027년 5월 22일까지) 또는 선택형 할인특약(1세대 약 37%·2세대 약 27% 절감)을 활용할 수 있습니다. 비중증 비급여 보장이 줄고 3년 후 할인이 끝나며, 기존 계약을 해지하면 혜택이 사라지므로 병원 이용량을 먼저 여쭙고 맞지 않으면 유지가 낫다고 솔직하게 말씀드립니다.","내년 자동차보험료는 평균 1% 인하 방안이 논의 중일 뿐 확정이 아닙니다(11월 손해율 81.6%, 누적 83.7%, 정비공임·도장재료비 협의 남음). 오늘은 보험 얘기 없이 이름을 넣은 성탄 안부 한 줄, 그리고 연말 검진에서 용종을 떼신 고객에게는 수술비 청구도 챙겨 드립니다."],"sources":["생명보험협회·손해보험협회 「2027년도 실손의료보험 보험료 조정 안내」 (2026-12-23) — 전체 평균 9.2%, 1세대 8%대·2~4세대 9%대, 보유계약 3,622만 건·피보험자 약 3,480만 명","금융감독원 「실손보험료 절감제도 안내」 (2026-12-22) — 계약전환 할인(3년 50%)·선택형 할인특약, 60대 여성 1세대 176,982원 → 21,620원 예시","금융위원회 「계약전환 할인·선택형 할인특약 추진방안」 (2026-11-19) — 대상 2013년 3월 이전 가입 1·2세대(약 1,630만 명), 2027년 5월 22일까지, 청약철회·숙려기간·부당승환 방지장치","한겨레·뉴스핌 (2026-12-23) — 최근 5년 인상률 추이, 보유계약 3,622만 건","국민일보 (2026-12-24) · 뉴시스 · 매일경제 (2026-12-23) · 보대리 보험뉴스 (2026-12-25) — 자동차보험료 1% 인하 논의, 11월 손해율 81.6%·누적 83.7%","조선비즈 (2026-12-24) — 금감원 보험약관 검증 AI 개발, 신고 대상 상품 1%","연합뉴스 (2026-12-24) — 코스피 5,246.43, 코스닥 737.23, 원/달러 1,335.4원","금융감독원 (2026-12-15) — 통합연금포털 4개 테마 11개 기능 개편"],"timeline":[{"t":"00:01","label":"오프닝 — 실손보험료 평균 9.2% 인상, 자동차보험료 계산서는 반대 방향"},{"t":"00:12","label":"DJ 여름 인사"},{"t":"00:15","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:25","label":"생명보험협회·손해보험협회 — 2027년 실손의료보험 보험료 조정 안내"},{"t":"00:32","label":"전체 평균 9.2% — 1세대 8%대 · 2~4세대 9%대 · 5세대 변동 없음"},{"t":"00:41","label":"최근 5년 — 2022년 14.2% → 2024년 1.5% → 2027년 9.2% (3년 연속 확대)"},{"t":"00:51","label":"평균은 평균일 뿐 — 갱신 주기·나이·성별·보험사 손해율에 따라 다름"},{"t":"00:59","label":"실손보험 가입자 약 3,480만 명 · 1세대 3~5년·3·4세대 1년 갱신"},{"t":"01:07","label":"금감원 — 실손보험료 절감제도 두 가지"},{"t":"01:12","label":"대상 — 2013년 3월 이전 가입 1·2세대 (약 1,630만 명)"},{"t":"01:19","label":"계약전환 할인 — 5세대 전환 시 3년간 50% 할인 · 2027년 5월 22일까지"},{"t":"01:26","label":"선택형 할인특약 — 도수치료·비급여 주사제·MRI/MRA·자기부담률 20%"},{"t":"01:37","label":"절감 예시 — 60대 여성 1세대 176,982원 → 21,620원 (-87.8%)"},{"t":"01:48","label":"할인 조건 — 비중증 비급여 축소 · 3년 후 종료 · 기존 계약 해지 시 혜택 종료"},{"t":"01:58","label":"청약 철회 최대 6개월 · 숙려기간 · 모집인 아웃바운드 영업 금지 → 부당승환 방지"},{"t":"02:09","label":"자동차보험료 — 내년 평균 1% 인하 방안 논의 (확정 아님)"},{"t":"02:20","label":"11월 손해율 81.6% (전년 동월 92.0%, -10.4%p) · 5개월 연속 개선"},{"t":"02:31","label":"남은 변수 — 누적 손해율 83.7% · 정비공임 7%·도장재료비 40% 인상 요구"},{"t":"02:48","label":"인하 폭·적용 시기 미정 — 12월 29일 정비협의회"},{"t":"02:50","label":"금감원 — 보험약관 검증 AI 개발 추진"},{"t":"03:01","label":"신고 대상 상품 1% · 나머지 99%는 신고 없이 출시"},{"t":"03:07","label":"이르면 내년 하반기 정기검사 투입 — 보험금 과소 지급 사례 적발"},{"t":"03:15","label":"밤사이 시장 — 코스피 이틀째 상승 5,246.43"},{"t":"03:26","label":"기관 +1조 5,442억 · 개인 -1조 1,824억 · 외국인 -3,930억"},{"t":"03:34","label":"코스닥 737.23 (-0.45%) · 원/달러 1,335.4원 (-3.5원)"},{"t":"03:47","label":"금감원 통합연금포털 11개 기능 개편 (12월 15일~)"},{"t":"04:04","label":"오늘의 영업 상담 팁 — 성탄절 아침"},{"t":"04:13","label":"세대·갱신 시점부터 확인 — 평균은 평균일 뿐"},{"t":"04:20","label":"2013년 3월 이전 고객은 이용량 먼저 여쭙고, 맞지 않으면 유지 권하기"},{"t":"04:28","label":"자동차보험료는 논의 중까지만 · 오늘은 보험 없이 성탄 안부 한 줄"},{"t":"04:44","label":"오늘 가져갈 한 문장 — 보험료 고지는 숫자로 오지만, 고객이 기억하는 건 그 숫자를 설명해 준 사람입니다"},{"t":"04:50","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"05:10","label":"오늘의 질문 — 내년 실손보험료 갱신, 고객에게 가장 먼저 물어볼 것은?"},{"t":"05:23","label":"인터뷰·익명 사연 안내 ②"},{"t":"05:31","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"05:36","label":"다음 편 예고 — 오늘 오전 9시 수술·치료법 공부 (오십견·유착성 관절낭염·관절강 확장술) · 주말 오전 9시 디제이 봄의 주말 매거진"},{"t":"05:44","label":"엔드카드 — 공식 MyFC 로고 · myfc.co.kr"}],"views":4,"parent":null},{"id":"5jYlXPi1ogs","kind":"long","title":"같은 오십견 시술, 한 병원은 급여·다른 병원은 전액 본인부담 — 수압팽창술과 관절강 확장술","corner":"수술·치료법","cornerFull":"수술·치료법 공부","date":"2026-12-25","duration":"7:18","durationSec":438,"dj":"여름","expert":"가을","guest":null,"summary":"\"같은 오십견 시술인데, 한 병원은 건강보험이 되는 수압팽창술, 다른 병원은 전액 본인부담인 관절강 확장술이라고 합니다.\" 오늘은 전문가 가을과 함께 오십견(유착성 관절낭염)과 수압팽창술(보험분류번호 사-41)의 급여 인정기준, 병원마다 이름이 다른 관절강 확장술과 비급여 항목, 한국보건의료연구원 의료기술 재평가(2025.8)의 약하게 권고 결정, 보존적 치료·관절강내 주사·수압팽창술·수술의 순서, 도수치료…","body":"\"같은 오십견 시술인데, 한 병원은 건강보험이 되는 수압팽창술, 다른 병원은 전액 본인부담인 관절강 확장술이라고 합니다.\" 오늘은 전문가 가을과 함께 오십견(유착성 관절낭염)과 수압팽창술(보험분류번호 사-41)의 급여 인정기준, 병원마다 이름이 다른 관절강 확장술과 비급여 항목, 한국보건의료연구원 의료기술 재평가(2025.8)의 약하게 권고 결정, 보존적 치료·관절강내 주사·수압팽창술·수술의 순서, 도수치료 관리급여(2026.7.1 시행)와 체외충격파 비급여 진료비용, 5세대 실손 비중증 특약의 보장 제외 항목을 1차 자료로 정리했습니다. 건강보험에 등재된 공식 이름은 수압팽창술 하나이고, 관절강 확장술은 급여 목록에 없는 이름입니다. 급여 인정기준은 굴곡 120도 미만 또는 외전 100도 미만 또는 외회전 50도 미만, 2주에서 6주 간격으로 관절당 최대 2번이며, 진료기록과 영상자료로 확인되지 않으면 요양급여로 인정되지 않습니다. 진료비 세부내역서에서 급여 항목과 비급여 항목을 나눠 확인하는 것이 상담의 출발점입니다.","keywords":["수압팽창술","오십견","관절강 확장술","급여·비급여","건강보험","도수치료","체외충격파","5세대 실손"],"points":["고객이 수압팽창술이나 관절강 확장술을 받겠다고 하면, 먼저 진료비 세부내역서에서 수압팽창술 급여 항목과 초음파 유도비·치료재료·유착방지 주사 같은 비급여 항목이 나뉘어 있는지 확인합니다.","기준이 되는 숫자 세 가지를 기억합니다. 굴곡 120도 미만 또는 외전 100도 미만 또는 외회전 50도 미만인지, 2주에서 6주 간격으로 관절당 최대 2번을 넘지 않는지 확인합니다. 급여 인정 여부는 진료기록과 영상자료로 판단됩니다.","시술을 권하기 전에 운동과 주사를 몇 달 해 봤는지, 수술은 6개월 이상 보존적 치료 뒤에 고려하는 단계인지 순서를 확인합니다. 도수치료는 1년에 15번(수술·골절 등 강직이 뚜렷하면 24번)이 관리급여 기준입니다."],"sources":["대한정형외과학회, 「동결견(오십견, 유착성관절낭염)」 환자 정보 (대한정형외과학회 학술·환자 자료)","질병관리청 국가건강정보포털, 어깨 결림(동결견) (2020.3.22. 최종 수정)","대한재활의학회·대한임상통증학회, 「일차성 동결견의 진단 및 비수술적 치료에 대한 임상 진료 지침」 (2023~2025) 및 영문 게재본(2025.6.)","보건복지부 고시 제2002-49호(2002.7.18.) — 수압팽창술 급여 등재, 보험분류번호 사-41, EDI MM410","보건복지부 고시 제2007-46호(2007.6.1. 시행) — 수압팽창술 세부 인정기준(굴곡 120도·외전 100도·외회전 50도 미만, 골다공증, 2~6주 간격 관절당 최대 2회)","한국보건의료연구원, 「의료기술재평가보고서: 수압팽창술」 (2025.8.8. 제8차 의료기술재평가위원회 '약하게 권고함', 2024년 사용량 272,451회·176,405명)","건강보험심사평가원, 보험인정기준 공개사례 (2024.7.31. 공개, 2024.7.9. 중앙심사조정위원회) — 수압팽창술 등 진료기록·영상자료 미확인 시 요양급여 불인정","보건복지부 고시 제2026-134호~제137호(2026.7.1. 시행) — 도수치료 관리급여(1회 43,850원, 본인부담률 95%, 1일 1회·주 2회·연 15회, 강직 시 연 24회)","보건복지부·건강보험심사평가원, 「2026년 비급여 진료비용 공개」 (2026.9.3.) — 체외충격파치료 평균 77,900원, 중간 70,000원","금융위원회·금융감독원, 「5세대 실손의료보험」 보도자료·Q&A (2026.5.6.) — 비중증 특약 보장 제외(근골격계 물리치료·체외충격파·비급여 주사제)"],"timeline":[{"t":"00:00","label":"오프닝 훅 — 같은 오십견 시술, 급여와 비급여"},{"t":"00:11","label":"DJ 여름 인사 · 금소법 고지 · 전문가 가을 소개"},{"t":"00:28","label":"전문가 가을 자기소개"},{"t":"00:42","label":"오십견이란 — 유착성 관절낭염 · 동결견"},{"t":"00:50","label":"누가, 얼마나 — 유병률 2~5% · 40~60대 · 수동 운동 제한"},{"t":"01:09","label":"저절로 낫나 — 1~2년 자연경과"},{"t":"01:17","label":"치료의 기본 — 보존적 치료 90%"},{"t":"01:35","label":"현실 케이스 — 환갑 앞둔 어머니, 3개월 어깨 통증"},{"t":"01:58","label":"수압팽창술 — 2002년 8월 급여 등재(사-41)"},{"t":"02:21","label":"급여 인정기준 — 120도·100도·50도 미만"},{"t":"02:34","label":"횟수와 간격 — 2주~6주 간격, 관절당 최대 2번"},{"t":"02:44","label":"사례 적용 — 진료기록·영상으로 확인"},{"t":"02:54","label":"건강보험심사평가원 심사 사례(2024.7.31 공개)"},{"t":"03:15","label":"수압팽창술 vs 관절강 확장술 — 공식 등재 이름은 하나"},{"t":"03:27","label":"급여 적용 항목 · 비급여로 청구될 수 있는 항목"},{"t":"03:42","label":"세부내역서에서 급여·비급여 나눠 확인"},{"t":"03:54","label":"한국보건의료연구원 의료기술 재평가(2025.8) — 약하게 권고"},{"t":"04:05","label":"일차성 동결견 진료지침(2025) — 스테로이드 주사·수압팽창"},{"t":"04:26","label":"치료 순서 — 운동·관절강내 주사·수압팽창술·수술"},{"t":"04:31","label":"비관혈관절수동술·관절경 관절낭 유리술도 급여"},{"t":"04:40","label":"2024년 사용량 — 관절강내 주사 1,660만 건, 수압팽창술 27만 건"},{"t":"04:45","label":"수술은 6개월 이상 보존적 치료 뒤 고려"},{"t":"04:56","label":"도수치료 관리급여(2026.7.1) — 4만 3,850원·95%"},{"t":"04:59","label":"도수치료 횟수 — 1일 1회·주 2회·연 15회(강직 시 24회)"},{"t":"05:12","label":"체외충격파 — 비급여, 평균 7만 7,900원 · 중간 7만원"},{"t":"05:22","label":"5세대 실손 — 비중증 특약 제외 항목, 관리급여는 급여 보상"},{"t":"05:35","label":"인터뷰·익명 사연 안내 ①"},{"t":"05:56","label":"오늘 당장 챙길 3가지"},{"t":"06:30","label":"오늘의 질문 — 가장 먼저 확인할 것"},{"t":"06:50","label":"인터뷰·익명 사연 안내 ② · 마이에프씨 · \"광고입니다\""},{"t":"07:01","label":"다음 편 예고 — 어깨 충돌증후군·석회화 건염·체외충격파 기준"},{"t":"07:01","label":"엔드카드 — MyFC 공식 상표 로고 (다음 편 예고 구간)"}],"views":3,"parent":null},{"id":"41KhhbkgP5Q","kind":"long","title":"수수료 4년 분급제…고객 응대 91.8%, 사후관리 73.5%였던 이유","corner":"아침 브리핑","cornerFull":"아침 영업 라디오","date":"2026-12-24","duration":"6:10","durationSec":370,"dj":"여름","expert":null,"guest":null,"summary":"\"내년 1월 1일부터, 보험설계사가 받는 판매수수료는 한꺼번에 들어오지 않습니다.\" 12월 23일 금융위원회가 정리한 보험 판매수수료 분급제에 따르면, 내년부터 보험사는 계약 초기에 주던 판매수수료 일부를 '유지관리수수료'로 돌려 가입자를 관리하는 설계사에게 매달 지급합니다.","body":"\"내년 1월 1일부터, 보험설계사가 받는 판매수수료는 한꺼번에 들어오지 않습니다.\" 12월 23일 금융위원회가 정리한 보험 판매수수료 분급제에 따르면, 내년부터 보험사는 계약 초기에 주던 판매수수료 일부를 '유지관리수수료'로 돌려 가입자를 관리하는 설계사에게 매달 지급합니다. 2027~2028년 가입분은 최대 4년, 2029년 가입분부터는 최대 7년에 걸쳐 나눠 지급하고, 중도 해지되면 남은 기간의 유지관리수수료는 받지 못합니다. 4년 특례의 월 한도는 계약체결비용의 1.5%, 2029년부터 7년 분급 본칙은 0.8%, 5년 이상 유지된 계약에는 0.4%가 추가됩니다. 국내 보험계약의 25개월차 유지율은 69.2%로 싱가포르 96.5%·일본 90.9%·미국 89.4%에 크게 못 미치고, 보험연구원 설문에서는 GA의 고객 응대 만족도는 91.8%로 높았지만 사후관리 만족도는 73.5%로 전속설계사(80.0%)보다 낮았습니다. GA 업계는 지급한도 강화로 수수료 재원이 8~10% 줄 것으로 추산하며 반발하고 있습니다. 함께 전한 소식 — 금융위·금감원의 해약환급금준비금 3차 완화 검토(2023년 말 34조 원 → 2026년 상반기 말 64.7조 원), 밤사이 코스피 5,223.44(+0.97%) 반등과 외국인 14거래일 만의 순매수 전환, 금감원의 금융상품 비교공시시스템 개선(만족도 81.7%)까지 정리했습니다.","keywords":["판매수수료 분급제","고객 응대","사후관리","유지관리수수료","코스피","유지율","해약환급금준비금"],"points":["내년 1월 1일부터 보장성보험 판매수수료는 선지급수수료와 유지관리수수료로 나뉩니다. 2027~2028년 가입분은 최대 4년(월 한도 계약체결비용의 1.5%), 2029년 가입분부터는 최대 7년(0.8%, 5년 이상 유지 시 0.4% 추가)이고, 중도 해지되면 남은 유지관리수수료는 지급되지 않습니다.","국내 보험계약 25개월차 유지율은 69.2%로 싱가포르(96.5%)·일본(90.9%)·미국(89.4%)보다 크게 낮고, GA의 사후관리 만족도는 73.5%로 고객 응대 만족도(91.8%)에 한참 못 미칩니다. \"신계약보다 유지율이 소득을 좌우하는\" 구조로 바뀝니다.","분급제 시행을 빌미로 연내 가입이나 기존 계약 재설계를 재촉하는 절판 마케팅은 금융소비자보호법상 부당권유에 해당할 수 있습니다. 수수료 지급 방식이 바뀌어도 보장 조건은 그대로이니, 오늘은 오래된 고객 한 분께 보장 점검 전화를 해 보시길 권합니다."],"sources":["금융위원회 판매수수료 분급제 개편안·행정지도 · 쿠키뉴스 2026-12-24 「보험설계사 수수료 4년 나눠 준다…가입 후 '나 몰라라' 사라질까」","국민일보 2026-12-22 「가입할 때만 친절했던 보험설계사⋯이제 고객 관리해야 수수료 받는다」","이즈보험뉴스 2026-12-23 「보험설계사 4년 분급제, 48개월치 유지관리수수료를 24개월에 받을 수 있나」","보대리 보험뉴스 2026-12-22 「분급제 3차 FAQ, 계약체결비용 대신 '지급한도' 받는다」","금융위·금감원 보도설명 2026-12-22(해약환급금준비금) · 중앙일보 2026-12-23","연합뉴스 2026-12-23 「미래기금 투자 개시, 외인·기관 '사자'…코스피 0.97%↑」","금융감독원 보도자료 2026-12-24 「금융상품 비교공시시스템을 개선하겠습니다」"],"timeline":[{"t":"00:01","label":"오프닝 — 내년 1월부터 판매수수료 4년 분급제"},{"t":"00:15","label":"DJ 여름 인사"},{"t":"00:17","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:26","label":"금융위 판매수수료 분급제 — 선지급수수료 + 유지관리수수료"},{"t":"00:38","label":"2027~2028년 가입 최대 4년 · 2029년부터 최대 7년"},{"t":"00:45","label":"중도 해지 시 남은 유지관리수수료 지급 중단"},{"t":"00:50","label":"월 한도 — 4년 특례 1.5% · 7년 본칙 0.8% · 장기유지 0.4%"},{"t":"01:00","label":"몰아 받기 불가 — 월 2만 원 × 48회를 24개월에 받을 수 없음"},{"t":"01:09","label":"이직·해촉 시 새 담당자가 잔여 수수료 이어 받음"},{"t":"01:16","label":"왜 만들었나 — 25개월차 유지율 69.2%"},{"t":"01:29","label":"싱가포르 96.5% · 일본 90.9% · 미국 89.4%"},{"t":"01:35","label":"보험연구원 설문 — 고객 응대 만족도 GA 91.8%"},{"t":"01:47","label":"사후관리 만족도 GA 73.5% · 전속 80.0% · 비대면 75.0%"},{"t":"01:57","label":"불만 — 계약관리 소홀 21.9% · 담당자 변경 12.5%"},{"t":"02:08","label":"GA 업계 반발 — 수수료 재원 8~10% 감소 추산"},{"t":"02:16","label":"지급한도 강화 — 계약체결비용·표준해약공제액 중 작은 금액"},{"t":"02:37","label":"협회 서명 9만 명 · 24일 3차 FAQ 설명회"},{"t":"02:47","label":"해약환급금준비금 3차 완화 검토"},{"t":"02:58","label":"2023년 말 34조 원 → 2026년 상반기 말 64.7조 원"},{"t":"03:08","label":"검토안 — 음수 보험부채 0원 간주 · 변액보험 제외"},{"t":"03:25","label":"밤사이 시장 — 코스피 5,223.44 (+0.97%)"},{"t":"03:33","label":"기관 +9,596억 · 외국인 14거래일 만에 순매수"},{"t":"03:47","label":"코스닥 740.53 (-0.50%) · 원/달러 1,338.9원 (-0.4원)"},{"t":"03:55","label":"금융상품 비교공시시스템 개선 — 만족도 81.7%"},{"t":"04:24","label":"오늘의 영업 상담 팁 — 절판 마케팅 주의"},{"t":"04:38","label":"분급제 빌미 재설계 권유는 금소법상 부당권유"},{"t":"04:48","label":"오늘은 오래된 고객 한 분께 보장 점검 전화"},{"t":"04:54","label":"오늘 가져갈 한 문장 — 계약은 서명으로 시작되고, 신뢰는 관리로 남습니다"},{"t":"05:01","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"05:18","label":"오늘의 질문 — 수수료 분급제, 오늘 고객에게 가장 먼저 챙길 것은?"},{"t":"05:36","label":"인터뷰·익명 사연 안내 ②"},{"t":"05:44","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"05:49","label":"다음 편 예고 — 오늘 오전 9시 수술·치료법 공부 (어깨 회전근개 수술)"},{"t":"05:59","label":"엔드카드 — 공식 MyFC 로고 · myfc.co.kr"}],"views":14,"parent":null},{"id":"9biO3nO8GEo","kind":"long","title":"예순다섯 살 아버지 어깨 회전근개 수술 — 급여와 비급여를 가른 건 석 달 기록","corner":"수술·치료법","cornerFull":"수술·치료법 공부","date":"2026-12-24","duration":"8:23","durationSec":503,"dj":"여름","expert":"가을","guest":null,"summary":"\"어깨가 아파 병원에 갔더니 회전근개가 찢어졌다며 수술을 권유받았습니다.\" 그런데 같은 수술인데도 누구는 건강보험으로 일부만 내고, 누구는 전액 비급여로 냅니다. 오늘은 전문가 가을과 함께 어깨 회전근개 질환과 봉합술의 급여 기준(보건복지부 고시 제2023-242호), 봉합 앵커와 어깨 MRI의 급여·비급여 구분, 도수치료 관리급여(2026.7.1 시행)와 체외충격파 비급여 기준, 5세대 실손의 보장 제외 항목을 1차 자료로…","body":"\"어깨가 아파 병원에 갔더니 회전근개가 찢어졌다며 수술을 권유받았습니다.\" 그런데 같은 수술인데도 누구는 건강보험으로 일부만 내고, 누구는 전액 비급여로 냅니다. 오늘은 전문가 가을과 함께 어깨 회전근개 질환과 봉합술의 급여 기준(보건복지부 고시 제2023-242호), 봉합 앵커와 어깨 MRI의 급여·비급여 구분, 도수치료 관리급여(2026.7.1 시행)와 체외충격파 비급여 기준, 5세대 실손의 보장 제외 항목을 1차 자료로 정리했습니다. 회전근개 봉합술은 급여지만 견봉성형술은 최근 1년 내 3개월 이상 연속 보존적 치료 기록이 열쇠이고, 봉합 앵커는 견관절 단독 6개·복합 8개를 넘으면 초과분 본인부담이 80%로 올라갑니다. 도수치료는 1일 1회·주 2회·연 15회, 본인부담 95%, 회당 43,850원의 관리급여로 바뀌었고, 체외충격파는 여전히 비급여입니다. 5세대 실손 비중증 특약에서는 도수치료·체외충격파·비급여 주사제가 보장에서 빠집니다.","keywords":["급여·비급여","회전근개","도수치료","체외충격파","봉합술","5세대 실손","견봉성형술","건강보험"],"points":["수술을 앞뒀다면 진단일부터 수술까지 보존적 치료 기록이 3개월 이상 이어졌는지 확인합니다. 약물·물리·주사치료를 받은 진료기록과 건강보험 청구 내역이 함께 남아 있어야 합니다.","회전근개 봉합술은 급여지만 봉합 앵커(견관절 단독 6개·복합 8개까지 급여, 초과분은 선별급여 본인부담 80%)와 어깨 MRI, 비급여 주사는 따로 봐야 합니다. 진료비 세부내역서에서 급여와 비급여를 구분해 확인합니다.","도수치료는 1일 1회·주 2회·연 15회(수술·골절 시 24회), 본인부담 95%(회당 43,850원)이고, 체외충격파는 부위당 6회·연 12회 기준을 넘기면 실손 보장이 제한될 수 있습니다. 5세대 실손 비중증 특약에서는 도수치료·체외충격파·비급여 주사제가 보장에서 빠집니다."],"sources":["건강보험심사평가원 「요양급여의 적용기준 및 방법에 관한 세부사항」 고시 제2023-242호 — 회전근개수술 및 관절와순수술(건 파열 봉합술 2.5cm·힘줄 수, 견봉성형술 '적절한 기간의 보존적 치료')","건강보험심사평가원 고시 제2017-152호 — Suture Anchor 급여기준(견관절 단독 6개·복합 8개, 초과분 선별급여 본인부담 80%)","건강보험심사평가원 심사사례 공개(2017년 3/4분기·2019년) — 견봉성형술·회전근개 파열복원술 복잡기준","대한견주관절학회 E-NEWSLETTER(2020.12) — 2021년 심평원 심사위원 회의: 최근 1년 내 3개월 이상 연속 보존적 치료 기록","대한의학회지(J Korean Med Assoc 2022;65(11):682-685) — 부분 파열 50% 이상·보존적 치료 반응 없으면 수술 고려","보건복지부 보도자료(2025-12-09) — 도수치료 등 관리급여 적용 항목 선정","건강보험심사평가원 공지(2026-06-29) — 도수치료 관리급여 급여기준(고시 제2026-134~137호, 2026.7.1 시행): 1일 1회·주 2회(월~일)·연 15회(수술·골절 24회)·본인부담 95%·회당 43,850원·야간/공휴일 가산 없음·도수치료관리시스템","동아일보 2026-12-16(김윤 의원실, 심평원·금감원 자료) — 관리급여 전환 후 7~8월 도수치료 청구 건수 28.5%·진료비 69.2% 감소","보건복지부·건강보험심사평가원 「2026년 비급여 진료비용 공개」(2026-09-03) — 체외충격파 평균 +1.9%, 의원급 중간 7만 원~서울 최고 17.5만 원","대한의사협회 자율 시정 지침(2026.7) — 체외충격파 부위당 최대 6회·연 최대 12회·주 1회 원칙·1회 2,000타 이상·7개 부위 적응증","금융위원회·금융감독원 — 5세대 실손의료보험 보도자료·Q&A(2026-05-06): 특약2 연간 1,000만 원·자기부담 50%·통원 최소 5만 원, 도수치료·체외충격파·비급여 주사제 보장 제외, 보험료 약 30% 인하"],"timeline":[{"t":"00:01","label":"오프닝 — 어깨가 아파 병원에 갔더니"},{"t":"00:13","label":"DJ 여름 인사 · 금소법 고지 · 전문가 가을 소개"},{"t":"00:30","label":"전문가 가을 자기소개"},{"t":"00:40","label":"회전근개는 어느 힘줄인가 — 극상근"},{"t":"01:04","label":"현실 케이스 — 예순다섯 살 아버지, 2.5cm 파열"},{"t":"01:22","label":"회전근개 봉합술은 급여 — 2.5cm·힘줄 수로 수가 구분"},{"t":"01:43","label":"견봉성형술의 급여 기준"},{"t":"01:49","label":"핵심은 보존적 치료 기록 — 최근 1년 내 3개월 이상"},{"t":"02:45","label":"봉합 앵커 6개·8개 · 초과분 선별급여 80%"},{"t":"03:01","label":"어깨 MRI — 진단·증상 조건에 따라 급여/비급여"},{"t":"03:16","label":"인터뷰·익명 사연 안내 ①"},{"t":"03:43","label":"도수치료 관리급여 — 2026.7.1 시행"},{"t":"04:20","label":"피로 회복·체형 교정 목적이면 전액 본인부담"},{"t":"04:24","label":"도수치료 세부 기준 — 1일 1회·주 2회·연 15회·95%·회당 43,850원"},{"t":"05:02","label":"시행 후 7~8월 청구 건수 28.5%·진료비 69.2% 감소"},{"t":"05:21","label":"체외충격파 — 비급여, 부위당 6회·연 12회·주 1회·2,000타"},{"t":"05:46","label":"체외충격파 비급여 가격 — 평균 +1.9%, 7만~17.5만 원"},{"t":"06:06","label":"5세대 실손 — 비중증 특약 연간 1,000만 원·자기부담 50%"},{"t":"06:18","label":"도수치료·체외충격파·비급여 주사제 보장 제외"},{"t":"06:42","label":"오늘 당장 챙길 3가지"},{"t":"07:28","label":"오늘의 질문 — 가장 먼저 확인할 것"},{"t":"07:43","label":"인터뷰·익명 사연 안내 ② · 마이에프씨 · \"광고입니다\""},{"t":"07:58","label":"다음 편 예고 — 오십견·유착성 관절낭염과 관절강 확장술"},{"t":"08:10","label":"엔드카드"}],"views":null,"parent":null},{"id":"sccwlk4iRiw","kind":"long","title":"고객은 프로필에서 설계사를 고릅니다…첫 상담은 확인 질문 세 개로 시작 | MyFC 후원 대담","corner":"후원사 특집","cornerFull":"후원사 특집","date":"2026-12-24","duration":"5:34","durationSec":334,"dj":"여름","expert":"가을","guest":null,"summary":"\"검증된 보험설계사만 있는 곳.\" 보험설계사 매칭 플랫폼 MyFC 홈페이지 첫 화면의 문장입니다. 오늘은 디제이 여름과 전문가 가을이 MyFC의 구조와 상담 현장 활용법을 짚습니다. 고객은 프로필에서 전문 분야·경력·상담 가능 지역과 언어·후기를 보고 설계사를 직접 선택하고, 설계사에게는 프로필, 보험사 전산·고객센터를 모은 업무 포털, 여러 손해보험사 청구서·동의서를 한 번에 쓰는 보험금 청구 도구가 있습니다.","body":"\"검증된 보험설계사만 있는 곳.\" 보험설계사 매칭 플랫폼 MyFC 홈페이지 첫 화면의 문장입니다. 오늘은 디제이 여름과 전문가 가을이 MyFC의 구조와 상담 현장 활용법을 짚습니다. 고객은 프로필에서 전문 분야·경력·상담 가능 지역과 언어·후기를 보고 설계사를 직접 선택하고, 설계사에게는 프로필, 보험사 전산·고객센터를 모은 업무 포털, 여러 손해보험사 청구서·동의서를 한 번에 쓰는 보험금 청구 도구가 있습니다. 현장 활용은 세 가지로 정리됩니다. 프로필은 사실만·구체적으로, 첫 상담은 확인 질문 세 개부터, 고객 정보가 오가면 목적 설명과 동의 절차를 지키기. 운영은 더리치랩 주식회사이며, 아래 내용은 myfc.co.kr·@myfc_official 등 공개 자료를 기준으로 정리했습니다.","keywords":["MyFC","프로필","확인 질문"],"points":["프로필은 사실만, 구체적으로 — 전문 분야·상담 가능 지역과 언어·경력을 정확히 적을수록 고객이 나를 선택할 이유가 분명해집니다.","상담은 확인 질문 세 개로 시작 — 상담 신청에 남긴 질문을 먼저 읽고, 첫 통화에서 확인할 질문 세 개를 준비합니다.","고객 정보가 오가면 목적 설명과 동의 절차 지키기 — 청구 도구가 편하더라도 개인정보를 다룰 때는 한 번 더 확인하는 습관이 중요합니다."],"sources":["MyFC 홈페이지 — \"검증된 보험설계사만 있는 곳\", 전문 분야·경력·상담 가능 지역·언어·고객 후기, 분야별·지역별 검색, 보험IN Q&A (확인일 2026-12-19)","MyFC 서비스 이용약관(시행 2026.9.1.) — 설계사 회원 등록번호·소속 기관·심의필 등록번호 등 자격 확인 정보 제출, 플랫폼 제공 범위, 비밀 유지·부당 권유·허위 안내 금지 (확인일 2026-12-19)","MyFC 공식 유튜브 / @myfc_official — \"보험 상담, 사람부터\", 상담 전 정리할 질문·설계사 선택 확인 내용, portal/claim 안내 (확인일 2026-12-19)","더리치랩(주) MyFC 플랫폼 안내 — 퍼스널 브랜딩(경력 시각화), 실제 고객 후기 기반 노출, 클릭당 과금(CPC), 상담종결 요청권 (확인일 2026-12-19)","MyFC 설계사 업무 포털 · 보험금 청구 도구 — 보험사 전산·고객센터·청구팩스·약관·청구양식 통합 포털, 7개 손해보험사 질병·상해 청구서·동의서 작성, 고객 정보는 현재 작업에서만 보관 (확인일 2026-12-19)","MyFC App Store 소개 — 실제 상담 고객 후기, 상담 종료 요청, 다국어 상담 (확인일 2026-12-19)"],"timeline":[{"t":"00:00","label":"오프닝 — 검증된 보험설계사만 있는 곳"},{"t":"00:05","label":"오프닝 — 디제이 여름 인사 · MyFC 후원 대담 · 전문가 가을 소개"},{"t":"00:19","label":"전문가 가을 자기소개"},{"t":"00:30","label":"MyFC는 어떤 플랫폼인가"},{"t":"01:03","label":"고객은 어떻게 설계사를 고르나"},{"t":"01:33","label":"설계사에게는 어떤 도구가 있나"},{"t":"02:16","label":"현실 케이스 — 상담 현장 활용법"},{"t":"03:00","label":"고객을 보호하는 장치"},{"t":"03:26","label":"상담 신청 날짜 선택 후기"},{"t":"03:43","label":"광고와 책임"},{"t":"04:09","label":"처음 MyFC를 쓰는 설계사에게"},{"t":"04:32","label":"참여·사연 안내"},{"t":"04:50","label":"오늘의 정리 질문"},{"t":"04:54","label":"오늘의 정리 — 세 가지"},{"t":"05:06","label":"클로징 — MyFC 안내 · 외부 광고·제휴 접수 안내"}],"views":null,"parent":null},{"id":"w_15NWD-sFA","kind":"long","title":"설명을 다 듣고도 \"생각해 볼게요\"…잼 24가지가 결정을 멈춘 이유","corner":"실전·지식","cornerFull":"실전·지식 로테이션","date":"2026-12-24","duration":"5:54","durationSec":354,"dj":"여름","expert":null,"guest":null,"summary":"\"설명을 삼십 분 가까이 들은 고객이, 고개를 끄덕끄덕하더니 '생각해 볼게요' 한마디로 자리를 떴습니다.\" 현장에서 자주 듣는 이 한마디를 행동경제학 실험으로 풀어 봤습니다. 잼 진열 실험(Iyengar & Lepper, 2000)에서는 24가지 진열에 242명 중 60%가 멈췄지만 구매는 3%, 6가지 진열은 260명 중 40%가 멈추고 30%가 샀습니다.","body":"\"설명을 삼십 분 가까이 들은 고객이, 고개를 끄덕끄덕하더니 '생각해 볼게요' 한마디로 자리를 떴습니다.\" 현장에서 자주 듣는 이 한마디를 행동경제학 실험으로 풀어 봤습니다. 잼 진열 실험(Iyengar & Lepper, 2000)에서는 24가지 진열에 242명 중 60%가 멈췄지만 구매는 3%, 6가지 진열은 260명 중 40%가 멈추고 30%가 샀습니다. 소니 플레이어 하나만 있을 때는 34%가 결정을 미뤘는데, 다른 플레이어가 하나 더 놓이자 46%로 늘었습니다(Tversky & Shafir, 1992). 50:50에서 이기면 25달러·지면 10달러인 내기도 겨우 받아들일까 말까 하고(Tversky & Kahneman, 1991), 머그컵 중간값은 가진 사람 5.75달러, 없는 사람 2.25달러였습니다(Kahneman, Knetsch & Thaler, 1990). 하버드 직원 건강보험에서는 1년에 플랜을 바꾸는 사람이 3%뿐이었고, 기존 플랜을 고른 비율은 신규 직원의 2~4배였습니다(Samuelson & Zeckhauser, 1988). 같은 사실도 \"200명을 살린다\"고 하면 72%가 안전한 쪽을, \"400명이 죽는다\"고 하면 78%가 모험을 택했습니다(Tversky & Kahneman, 1981). 고객의 망설임을 탓하지 말고 선택지를 줄이기, 잃을까 봐 아까운 한 가지 묻기, 다음 연락 시점을 고객이 정하게 하기를 정리했습니다.","keywords":["선택 과부하","건강보험","행동경제학"],"points":["선택지가 많을수록 고객은 고르지 못하고 미룹니다. 잼 24가지는 관심 60%에 구매 3%, 6가지는 관심 40%에 구매 30%. 상품은 두 가지로 좁혀 \"어느 쪽이 더 가까운가요?\"라고 여쭤보세요.","손실은 같은 크기의 이득보다 두 배 넘게 크게 다가옵니다. 머그컵은 가진 사람에게 5.75달러, 없는 사람에게 2.25달러였고, 현상유지 편향은 1년에 3%만 플랜을 바꾸는 식으로 나타납니다. \"지금 보장에서 가장 아까운 한 가지\"를 여쭤보세요.","같은 사실도 어떻게 말하느냐에 따라 반대쪽 선택을 부릅니다. 겁주는 말이 아니라 양쪽을 보여 주고 고객이 자기 기준으로 고르게 하는 것이 금소법이 원하는 설명 방식입니다."],"sources":["1. 선택지가 많을수록 고객은 고르지 못하고 미룹니다. 잼 24가지는 관심 60%에 구매 3%, 6가지는 관심 40%에 구매 30%. 상품은 두 가지로 좁혀 \"어느 쪽이 더 가까운가요?\"라고 여쭤보세요.","2. 손실은 같은 크기의 이득보다 두 배 넘게 크게 다가옵니다. 머그컵은 가진 사람에게 5.75달러, 없는 사람에게 2.25달러였고, 현상유지 편향은 1년에 3%만 플랜을 바꾸는 식으로 나타납니다. \"지금 보장에서 가장 아까운 한 가지\"를 여쭤보세요.","3. 같은 사실도 어떻게 말하느냐에 따라 반대쪽 선택을 부릅니다. 겁주는 말이 아니라 양쪽을 보여 주고 고객이 자기 기준으로 고르게 하는 것이 금소법이 원하는 설명 방식입니다."],"timeline":[{"t":"00:01","label":"오프닝 — 설명을 30분 들은 고객이 \"생각해 볼게요\" 한마디로 자리를 떴습니다"},{"t":"00:06","label":"DJ 여름 인사 · 이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:21","label":"오늘의 주제 — 고객 심리·행동경제학 한 스푼"},{"t":"00:30","label":"잼 진열 실험 (Iyengar & Lepper, 2000) — 24가지: 242명 중 60% 멈춤·구매 3% / 6가지: 260명 중 40% 멈춤·구매 30%"},{"t":"00:58","label":"선택의 역설 — 아옌가와 레퍼 (2000)"},{"t":"01:03","label":"선택지가 늘면 결정이 미뤄진다 (Tversky & Shafir, 1992) — 소니 1개 미루기 34% vs 소니+AIWA 46%"},{"t":"01:22","label":"현장 적용 — 상품 세 개·네 개 대신 두 가지로 / 설명을 더 길게 하면 나아질까?"},{"t":"01:33","label":"선택지를 두 개로 줄여 주세요 · \"이 두 가지 가운데 더 가까운 쪽은?\""},{"t":"01:46","label":"두 번째 — 손실회피"},{"t":"01:52","label":"동전 내기: 이기면 25달러·지면 10달러(2.5:1)도 겨우 수락 (Tversky & Kahneman, 1991)"},{"t":"02:12","label":"머그컵 실험 — 가진 사람 5.75달러 vs 없는 사람 2.25달러 (Kahneman, Knetsch & Thaler, 1990)"},{"t":"02:23","label":"보험 현장에 옮기면 — \"가장 아까운 한 가지\"를 여쭤보세요"},{"t":"02:45","label":"세 번째 — 현상유지 편향"},{"t":"02:51","label":"하버드 건강보험 (Samuelson & Zeckhauser, 1988) — 1년에 플랜 변경 3%, 기존 플랜 27~50% vs 신규 6.4~24.7%"},{"t":"03:14","label":"퇴직연금(TIAA/CREF) — 평균 12년 가입에도 배분 변경 경험 28%뿐"},{"t":"03:30","label":"프레이밍 효과 — \"200명을 살린다\" 72% vs \"400명이 죽는다\" 안전 22%·모험 78% (Tversky & Kahneman, 1981)"},{"t":"03:56","label":"겁주는 말이 아니라, 양쪽을 다 보여 주기"},{"t":"04:19","label":"오늘의 정리 — \"생각해 볼게요\"는 거절이 아니라 결정이 어렵다는 신호"},{"t":"04:51","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"05:05","label":"오늘의 질문 — 고객이 \"생각해 볼게요\"라고 말하면?"},{"t":"05:23","label":"인터뷰·익명 사연 안내 ②"},{"t":"05:31","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"05:35","label":"다음 편 예고 — 내일 금요일 오후 1시 초보·신입 설계사 1분 기본기"},{"t":"05:43","label":"엔드카드 — 공식 MyFC 로고 · myfc.co.kr"}],"views":1,"parent":null},{"id":"k_yiqKph2-M","kind":"long","title":"가게 계산기, 연말정산, 개원 첫 해 — 보험 얘기 전에 먼저 묻는 한 마디","corner":"영업·관리","cornerFull":"영업·관리 로테이션","date":"2026-12-24","duration":"6:12","durationSec":372,"dj":"하루","expert":null,"guest":null,"summary":"\"올해는 작년보다 손님이 줄었는데, 나가는 돈은 더 늘었어요.\" 12월, 가게 계산기를 두드리던 사장님의 한숨입니다. 그 사장님에게 보험 이야기를 꺼낸 설계사는 없었습니다. 대신 \"이번 달 고정비 중에 작년보다 제일 많이 오른 게 뭐예요?\"라고 물었습니다. 오늘은 자영업자·직장인·전문직 고객과 보험 이야기 없이 대화를 여는 토픽과 질문법입니다.","body":"\"올해는 작년보다 손님이 줄었는데, 나가는 돈은 더 늘었어요.\" 12월, 가게 계산기를 두드리던 사장님의 한숨입니다. 그 사장님에게 보험 이야기를 꺼낸 설계사는 없었습니다. 대신 \"이번 달 고정비 중에 작년보다 제일 많이 오른 게 뭐예요?\"라고 물었습니다. 오늘은 자영업자·직장인·전문직 고객과 보험 이야기 없이 대화를 여는 토픽과 질문법입니다. 국가데이터처 비임금근로 부가조사(655만 4,000명·22%, 직원 없는 자영업자 424만 1,000명), 소상공인실태조사(하루 9시간·24일, 71% 임차), 폐업 통계(97만 6,000곳, 매출 40%↓ 때 결심 64%, 평균 빚 8,531만 원), 국세청 세금 일정(1월 부가세 692만 명·5월 종합소득세 1,333만 명), 연말정산(환급 1,485만 명·평균 84만 7,000원·중위 36만 7,000원), 전문직 개업 소득(의사 평균 4억 200만원·중위 2억 6,400만원)까지 숫자로 확인한 뒤, 사장님께 \"고정비는 뭐가 제일 많이 올랐어요?\", 직장인께 \"성과급은 언제 나와요?\", 원장님께 \"개원 첫 해, 생각보다 먼저 나가는 돈이 뭐였어요?\"를 차례로 묻습니다.","keywords":["연말정산","자영업자","소상공인","폐업","부가세","종합소득세"],"points":["자영업자에게는 고정비 항목으로 — \"이번 달 고정비 중에 작년보다 제일 많이 오른 건 뭐예요? 월세, 인건비, 재료비, 카드 수수료 중에요?\"","\"사장님이 하루 못 나오면 가게는 하루에 얼마가 나가요?\" — 나는 오늘 쉬어도 가게는 돈을 쓴다, 그 걱정을 먼저 알아 주세요.","직장인께 \"올해 성과급은 언제 나와요?\", 원장님께 \"개원 첫 해, 먼저 나가는 돈이 뭐였어요?\" — 질문 하나가 보험보다 먼저입니다."],"sources":["업종별 고객과 대화를 열 때, 여러분이 가장 먼저 꺼내는 말은 무엇인가요? 번호 하나만 댓글로 남겨 주세요!","1 올해 어땠어요? 2 요즘 바쁘세요? 3 이번 달은 어때요? 4 보장 한번 점검해 드릴게요"],"timeline":[{"t":"00:01","label":"오프닝 — 12월 가게 계산기 앞에서 · 00:18 \"이번 달 고정비 중에 제일 많이 오른 게 뭐예요?\""},{"t":"00:45","label":"숫자 ① 자영업자 — 655만 4,000명·22%, 직원 없는 자영업자 424만 1,000명"},{"t":"01:04","label":"숫자 ② 소상공인의 하루 — 9시간·24일, 71% 임차(90% 보증부 월세)"},{"t":"01:15","label":"숫자 ③ 폐업 — 97만 6,000곳, 매출 40% 이상 줄 때 결심 64%, 평균 빚 8,531만 원"},{"t":"01:31","label":"숫자 ④ 세금 일정 — 1월 부가세 692만 명·5월 종합소득세 1,333만 명"},{"t":"01:41","label":"자영업자 첫 질문 — 1월 부가세·재계약 보증금·고정비 항목"},{"t":"01:59","label":"\"사장님이 하루 못 나오면 가게는 하루에 얼마가 나가요?\" · 02:14 국민연금 81%·산재보험 65%"},{"t":"02:22","label":"인터뷰·익명 사연 안내"},{"t":"02:37","label":"직장인 — 연말정산 안내 82만 7,000명 · 02:47 환급 1,485만 명(평균 84만 7,000원·중위 36만 7,000원)"},{"t":"03:09","label":"직장인 질문 — 연말정산 준비·성과급·회사 복지"},{"t":"03:27","label":"이직 — 평균 근속 7년↑, 근속 1년 미만 일자리 3년 새 60만 개 가까이 감소"},{"t":"03:44","label":"\"요즘 회사에서 제일 힘든 게 뭐예요?\" · 03:52 전문직 — 국세청 2024년 귀속 신고 현황"},{"t":"04:10","label":"전문직 평균 vs 중위 — 의사 4억 200만원 vs 2억 6,400만원"},{"t":"04:19","label":"전문직 질문 — 개원 첫 해·진료 안 하는 시간·바빴던 달"},{"t":"04:37","label":"질문법 — 비교하게 묻기·그분의 단어 다시 쓰기·소득·건강은 캐묻지 않기"},{"t":"05:05","label":"오늘 초점 정리 · 05:20 오늘의 질문 · 05:40 인터뷰 안내 · \"광고입니다\" · 05:49 다음 편 예고 · 06:00 엔드카드"}],"views":9,"parent":null},{"id":"aN1ZnVRWY5g","kind":"long","title":"남들은 선물 포장하는 이브, 나는 내년 1월 달력을 펴고 있었다","corner":"저녁 위로","cornerFull":"저녁 위로·익명 사연","date":"2026-12-24","duration":"5:53","durationSec":353,"dj":"하루","expert":null,"guest":null,"summary":"12월 24일, 크리스마스 이브 저녁. 거리는 벌써 캐럴로 들떠 있는데, 아직 사무실 책상 위에 1월 일정표를 펼쳐 놓고 있는 사람이 있습니다. 창밖에서는 연인들이 손을 잡고 지나가는데, 여러분의 휴대폰은 지금도 고객님 한 분의 문자를 기다리고 있지요. 이브 저녁에 울리는 전화는 왜 유독 마음을 흔들까요.","body":"12월 24일, 크리스마스 이브 저녁. 거리는 벌써 캐럴로 들떠 있는데, 아직 사무실 책상 위에 1월 일정표를 펼쳐 놓고 있는 사람이 있습니다. 창밖에서는 연인들이 손을 잡고 지나가는데, 여러분의 휴대폰은 지금도 고객님 한 분의 문자를 기다리고 있지요. 이브 저녁에 울리는 전화는 왜 유독 마음을 흔들까요. \"지금 통화 괜찮으세요?\"라는 말 한마디에 막 잡은 젓가락을 내려놓고, 식구들과의 약속을 미루고, 미안하다는 말은 삼키고, 목소리만 더 밝게 \"네 괜찮습니다\" 하고 답합니다. 남들은 선물 포장지를 고르는 저녁에, 설계사들의 손끝은 고객님의 내년 달력을 고르고 있습니다. 그런데요. 그 자리에 있던 분들은, 여러분이 이브에 챙긴 것이 선물 상자가 아니라 고객님의 내년일 수 있다는 걸 모르실 거예요. 그래서 설계사들의 이브 저녁은 선물을 고르는 시간이 아니라 기다리는 시간입니다. 그리고 이 기다림은 나쁜 것만은 아닙니다. 누군가가 가장 불안한 저녁에 제일 먼저 떠올리는 번호가 여러분의 번호라는 뜻이니까요. 오늘 가져가실 한 문장 — \"오늘 저녁 여러분이 켜 둔 불빛은, 누군가의 1월을 밝히는 창문입니다.\" 오늘 저녁 퇴근길에 해 볼 것 세 가지와 오늘의 질문도 함께 보내 드립니다.","keywords":["크리스마스 이브","퇴근길"],"points":[],"sources":[],"timeline":[{"t":"00:01","label":"오프닝 — 12월 24일 크리스마스 이브 저녁, 1월 일정표를 펼친 사무실"},{"t":"00:20","label":"이브 저녁 전화는 왜 마음을 흔들까요"},{"t":"00:24","label":"\"지금 통화 괜찮으세요?\" … \"네 괜찮습니다\""},{"t":"00:40","label":"1월 일정표에 적히는 것"},{"t":"00:56","label":"DJ 하루 인사"},{"t":"01:00","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"01:12","label":"이브는 '함께'를 향한 이름 — 남들이 식탁에 둘러앉을 때"},{"t":"01:31","label":"오늘 하루, 이런 순간들"},{"t":"01:53","label":"이브에 챙긴 것은 고객님의 내년"},{"t":"02:11","label":"연말 저녁에 먼저 오는 전화"},{"t":"02:27","label":"이브 저녁은 기다리는 시간"},{"t":"02:46","label":"그런데 이 기다림, 나쁜 것만은 아닙니다"},{"t":"02:55","label":"숫자에는 적히지 않는, 정말 큰 신뢰"},{"t":"02:59","label":"정작 자신의 저녁은 뒤로 밀리고"},{"t":"03:20","label":"차 안에서, 현관문 앞에서"},{"t":"03:43","label":"그 마음, 저는 조금은 압니다"},{"t":"03:45","label":"남의 한 해를 챙기는 사람이 자기 저녁을 잃어버리면 안 됩니다"},{"t":"03:54","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"04:23","label":"오늘 가져가실 한 문장 — 불빛은 누군가의 1월을 밝히는 창문"},{"t":"04:31","label":"오늘 저녁, 퇴근길에 해 볼 것 세 가지"},{"t":"04:52","label":"오늘의 질문 — 이브 저녁 가장 먼저 떠올린 사람은?"},{"t":"05:11","label":"인터뷰·익명 사연 안내 ②"},{"t":"05:19","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"05:25","label":"다음 편 예고 — 오늘 밤 9시 금감원 분쟁사례 이야기"},{"t":"05:30","label":"내일 아침 7시 크리스마스 아침 영업 라디오"},{"t":"05:35","label":"내일 저녁 7시 성탄절 저녁 위로"},{"t":"05:39","label":"엔드카드"}],"views":8,"parent":null},{"id":"TaB81Q6WBJ8","kind":"long","title":"\"후유장해 판정 전에 사고 3년\" — 보험금 청구권 소멸시효, 대법원이 본 기산점","corner":"분쟁사례·판례","cornerFull":"분쟁사례·판례 공부","date":"2026-12-24","duration":"7:33","durationSec":453,"dj":"하루","expert":"노을","guest":null,"summary":"안녕하세요, 날마다 영업 라디오 디제이 하루입니다. 평일 밤 9시 「분쟁사례 공부」 Ep.04입니다. 전문가 노을과 함께 보험금 청구권 소멸시효 3년의 기산점과 예외를 상법 제662조와 대법원 판례를 중심으로 정리했습니다. 상법 제662조는 보험금 청구권의 소멸시효를 3년으로 정하고, 원칙적으로 보험사고가 발생한 때부터 진행합니다.","body":"안녕하세요, 날마다 영업 라디오 디제이 하루입니다. 평일 밤 9시 「분쟁사례 공부」 Ep.04입니다. 전문가 노을과 함께 보험금 청구권 소멸시효 3년의 기산점과 예외를 상법 제662조와 대법원 판례를 중심으로 정리했습니다.\n상법 제662조는 보험금 청구권의 소멸시효를 3년으로 정하고, 원칙적으로 보험사고가 발생한 때부터 진행합니다. 보험사고 발생을 과실 없이 알 수 없었던 경우, 후유장해 보험금, 장해상태가 악화된 경우의 예외를 대법원 2023년·2021년 판결 등으로 짚었습니다.","keywords":["판례","소멸시효","후유장해","상법 제662조"],"points":["보험금 청구권의 소멸시효는 3년이고 원칙적으로 보험사고가 발생한 때부터 진행한다는 점을 기억합니다.","후유장해 보험금은 사고일을 기준으로 3년을 먼저 계산하되, 보험사고 발생을 알 수 없었던 예외나 장해 악화의 경우가 있는지 함께 살펴봅니다.","시효가 임박하면 청구를 하고 6개월 안에 소송을 제기하는 등 시효 중단 절차를 밟도록 안내합니다."],"sources":["상법 제662조(보험금 청구권 등의 소멸시효 — 2014.3.11. 개정, 2015.3.12. 시행: 보험금 청구권 3년)","민법 제166조·제174조","대법원 2023.7.13. 선고 2019다214248, 214255 판결 — 후유장해 보험금청구권의 소멸시효 기산점","대법원 2021.2.4. 선고 2017다281367 판결 — 재해사망보험금, 보험사고 발생을 과실 없이 알 수 없었던 경우","대법원 2009.11.12. 선고 2009다52359 판결 — 장해상태 악화 후 추가 보험금청구권의 기산점","대법원 2008.11.13. 선고 2007다19624 / 2004.12.24. 선고 2003다5573, 5580 / 1999.10.22. 선고 98다38746 판결","대법원 2001.4.27. 선고 2000다31168 판결","대법원 1993.7.13. 선고 92다39822 판결"],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅"},{"t":"00:20","label":"오프닝 · 디제이 하루 인사 · 전문가 노을 소개"},{"t":"00:36","label":"전문가 노을 자기소개"},{"t":"00:46","label":"소멸시효 3년 — 상법 제662조"},{"t":"01:18","label":"현실 케이스 — 사고일부터 3년이 지났다면"},{"t":"01:36","label":"원칙 — 보험사고 발생일 기산"},{"t":"02:13","label":"예외 ① 과실 없이 알 수 없었던 경우"},{"t":"02:54","label":"후유장해 보험금의 기산점"},{"t":"04:01","label":"실무에서 조심할 점"},{"t":"04:29","label":"2023년 대법원 판결 풀어 보기"},{"t":"05:25","label":"보험료 반환청구권·시효의 원용"},{"t":"05:59","label":"참여·사연 안내"},{"t":"06:22","label":"오늘 당장 챙길 3가지"},{"t":"06:56","label":"다음 화 예고 · 클로징"}],"views":3,"parent":null},{"id":"fcabePYuTVg","kind":"long","title":"실손보험료 17만 원이 2만 원대로…반값 받기 전에 확인할 두 가지","corner":"아침 브리핑","cornerFull":"아침 영업 라디오","date":"2026-12-23","duration":"5:52","durationSec":352,"dj":"여름","expert":null,"guest":null,"summary":"\"실손보험료로 한 달에 십칠만 원을 내던 육십대가, 오 세대로 옮기면 삼 년 동안은 이만 원대로 내게 됩니다. 그런데 이 반값, 조건이 까다롭습니다.\" 12월 22일 금융감독원이 초기(1·2세대) 실손보험 가입자의 보험료 부담을 줄이는 방법을 다시 안내했습니다.","body":"\"실손보험료로 한 달에 십칠만 원을 내던 육십대가, 오 세대로 옮기면 삼 년 동안은 이만 원대로 내게 됩니다. 그런데 이 반값, 조건이 까다롭습니다.\" 12월 22일 금융감독원이 초기(1·2세대) 실손보험 가입자의 보험료 부담을 줄이는 방법을 다시 안내했습니다. 2013년 3월 이전 가입·재가입 조건이 없는 1·2세대 실손 약 1,630만 명이 대상이며, 내년 5월 22일까지 5세대 실손으로 전환하면 3년간 보험료의 50%를 할인받습니다. 60대 여성 1세대 기준 월 176,982원이 21,620원으로 줄어 연 약 186만 원을 아낄 수 있습니다. 다만 4년째부터는 5세대 보험료 전액을 내야 하고, 비중증 비급여 자기부담률이 높아지는 등 보장 범위가 줄어듭니다. 기존 계약을 유지하면서 일부 보장(도수치료 등 근골격계 물리치료·체외충격파·비급여 주사제, 비급여 MRI·MRA)을 제외하거나 자기부담률 20%를 선택해 보험료를 깎는 선택형 할인특약도 있습니다. 내년 1월 1일부터는 해외 장기체류자 실손보험 사전 중지제도도 시행됩니다. 내년 자동차보험료는 평균 1% 인하, 실손보험료는 평균 9%대 인상이 검토되고 있고, 10월 생명보험 신계약 보험료(1,012억 원)는 2년 5개월 만에 최저였습니다. 간밤 코스피는 2.21% 내린 5,173.41에 마감했고, 현장에서 바로 쓸 상담 팁까지 정리했습니다.","keywords":["실손보험료","급여·비급여","5세대 실손","도수치료","체외충격파","물리치료","선택형 할인특약","자동차보험료","코스피"],"points":["초기 실손(1·2세대, 약 1,630만 명)은 2027년 5월 22일까지 5세대로 전환하면 3년간 보험료 50% 할인을 받을 수 있지만, 4년째부터는 5세대 보험료 전액을 내야 하고 비중증 비급여 자기부담률이 높아집니다. 도수치료를 자주 받는 고객에게는 오히려 손해일 수 있으니 이용 패턴을 먼저 물어보세요.","기존 계약을 유지하면서 보험료를 줄이려면 선택형 할인특약(도수치료 등 근골격계 물리치료·체외충격파·비급여 주사제 제외, 비급여 MRI·MRA 제외, 자기부담률 20% 적용 중 선택)을 활용할 수 있습니다. 청약철회 최대 6개월, 전환 전후 기존 주계약 해지 시 할인 종료, 선택형 특약은 해지 1회·재가입 불가입니다.","전환을 유도할 목적의 무분별한 권유는 금융소비자보호법상 부당권유, 보험업법상 부당승환에 해당합니다. \"도수치료·비급여 MRI를 얼마나 받으셨나요?\", \"실손이 붙은 주계약을 계속 유지하실 건가요?\" 두 가지만 먼저 여쭙고, 계산 근거와 약관을 정확히 보여 주세요."],"sources":["금융감독원 2026-12-22 소비자 안내(실손보험료 부담 완화 제도) — 이투데이 2026-12-22 12:00 「실손보험료 부담 줄이려면…'5세대 전환·선택형 할인특약' 활용」 · 연합뉴스 2026-12-22 13:22 · 동아일보 2026-12-22","금융위원회 2026-11-19 보도자료 「초기 실손보험 계약자 보험료 부담 완화 방안」 — 계약전환 할인(2026.11.23~2027.5.22) · 선택형 할인특약 · 해외 장기체류 사전 중지","뉴시스·파이낸셜뉴스 2026-12-22 10:56 「내년 車보험료는 1% 내리고 실손은 9% 오를 듯…보험료 조정 가닥」","한국경제TV 2026-12-22 17:48 「생명보험 신계약 보험료, 2년5개월 만에 최저치」","연합뉴스 2026-12-22 16:12 「코스피, 2%대 하락 마감…美반도체 수출통제법 불똥 우려(종합)」"],"timeline":[{"t":"00:00","label":"오프닝 — 실손보험료 십칠만 원, 오 세대로 옮기면 삼 년 이만 원대"},{"t":"00:12","label":"DJ 여름 인사"},{"t":"00:15","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:24","label":"금감원, 실손보험료 부담 완화 방법 재정리 — 대상 1·2세대 약 1,630만 명"},{"t":"00:36","label":"먼저 계약전환 할인 — 내년 5월 22일까지 5세대 전환 시 3년간 50% 할인"},{"t":"00:44","label":"60대 여성 1세대 월 176,982원 → 21,620원 · 연 약 186만 원 절감"},{"t":"00:59","label":"반값의 조건 — 4년째부터 전액, 비중증 비급여 자기부담률 상향"},{"t":"01:17","label":"선택형 할인특약 — 기존 계약 유지하며 3가지 옵션 중 선택"},{"t":"01:24","label":"도수치료·체외충격파·비급여 주사제 제외 / 비급여 MRI·MRA 제외 / 자기부담률 20%"},{"t":"01:40","label":"부당권유·부당승환 주의 — 무분별한 전환 권유 금지"},{"t":"01:52","label":"청약철회 최대 6개월 · 기존 주계약 해지 시 할인 종료 · 선택형 특약 해지 1회"},{"t":"02:03","label":"해외 장기체류 사전 중지 — 내년 1월 1일부터 3개월 이상 체류 시"},{"t":"02:17","label":"현재 가입자 일평균 300명대"},{"t":"02:26","label":"내년 보험료 방향 — 자동차보험료 평균 1% 인하 · 실손보험료 평균 9%대 인상 검토"},{"t":"02:39","label":"자동차보험 손해율 83.9% (10월 누적) · 8주룰"},{"t":"02:48","label":"대물 60% · 정비수가 7% 인상 요구 → 인하 여력 제한"},{"t":"03:00","label":"GA 현장 — 10월 생명보험 신계약 1,012억 원, 2년 5개월 만에 최저"},{"t":"03:11","label":"GA 신계약 571억 원 · 1년 9개월 만에 최저 — 1200%룰 · GA 점검"},{"t":"03:26","label":"밤사이 시장 — 코스피 5,173.41 (-2.21%) · 외국인 13거래일 순매도"},{"t":"03:41","label":"삼성전자 -3.61% · SK하이닉스 -5.21% — 美 하원 반도체 수출통제 강화 법안"},{"t":"03:51","label":"원/달러 1,339.3원 (+6.9원) · 코스닥 744.27 (-1.97%) · 보험업 -1.28%"},{"t":"04:00","label":"오늘의 영업 상담 팁 — 고객이 실손보험료를 물을 때"},{"t":"04:08","label":"두 가지 질문 — 도수치료·비급여 MRI 이용량 / 주계약 유지 여부"},{"t":"04:26","label":"도수치료를 자주 받는다면 — 5세대로 옮기면 해당 치료 보장 거의 없음"},{"t":"04:39","label":"오늘 가져갈 한 문장 — 판단은 고객이, 정보는 정확하게"},{"t":"04:46","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"05:02","label":"오늘의 질문 — 오늘 고객에게 먼저 연락해 볼 소식"},{"t":"05:19","label":"인터뷰·익명 사연 안내 ②"},{"t":"05:26","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"05:30","label":"다음 편 예고 — 오늘 오전 9시 수술·치료법 공부 (척추관 협착증·디스크 수술)"},{"t":"05:40","label":"엔드카드 — 공식 MyFC 로고 · myfc.co.kr"}],"views":4,"parent":null},{"id":"7pMDE_aJLnY","kind":"long","title":"일흔 살 어머니 무릎 인공관절 수술, 급여인데 로봇 사용료·1인실은 전액 비급여","corner":"수술·치료법","cornerFull":"수술·치료법 공부","date":"2026-12-23","duration":"7:08","durationSec":428,"dj":"여름","expert":"가을","guest":null,"summary":"\"일흔 살 어머니가 무릎 관절염으로 6개월 넘게 약물·물리치료를 받았는데도 통증이 심해 인공관절 수술을 권유받았습니다. 엑스레이 등급은 3등급입니다.\" 이 수술은 건강보험 급여기준에 맞습니다. 다만 같은 수술에 로봇 보조를 쓰면 로봇 사용료와 절삭기가 비급여로 붙고, 상급종합병원 1인실 하루 중간금액은 37만 원이 넘어 전액 본인 부담입니다.","body":"\"일흔 살 어머니가 무릎 관절염으로 6개월 넘게 약물·물리치료를 받았는데도 통증이 심해 인공관절 수술을 권유받았습니다. 엑스레이 등급은 3등급입니다.\" 이 수술은 건강보험 급여기준에 맞습니다. 다만 같은 수술에 로봇 보조를 쓰면 로봇 사용료와 절삭기가 비급여로 붙고, 상급종합병원 1인실 하루 중간금액은 37만 원이 넘어 전액 본인 부담입니다. 오늘은 전문가 가을과 함께 무릎 인공관절 수술의 급여기준(보건복지부 고시 제2023-242호), 로봇 보조 수술의 급여·비급여 구분, 연골 주사 급여기준(고시 제2025-143호)과 PRP 비급여를 정리했습니다.","keywords":["급여·비급여","인공관절","로봇 보조 수술","물리치료","건강보험"],"points":["무릎 인공관절 수술 상담에서는 3개월 이상 보존적 요법에도 호전이 없었는지, 연령과 켈그렌 로렌스 등급이 급여기준(60~64세 4등급 이상, 65세 이상 3등급 이상)에 맞는지 먼저 확인합니다.","로봇 보조 수술은 기본 수술·마취·입원료·삽입물은 급여이고 로봇 관련 절삭기와 사용료만 비급여라는 점을 구분해 설명하고, 병원의 비급여 고지 금액과 심평원 비급여 진료비 정보를 확인하도록 안내합니다.","연골 주사는 등급과 재투여 기간(최소 6개월) 등 급여기준이 있는지 확인하고, PRP 주사처럼 비급여인 시술은 비용을 미리 안내합니다. 1인실·비급여 항목은 본인부담상한제 환급에서도 빠진다는 점을 함께 설명합니다."],"sources":["건강보험심사평가원 보험인정기준 「자71가(3) 인공관절치환술-전치환-슬관절의 급여기준」(보건복지부 고시 제2023-242호, 2024.1.1. 시행)","건강보험심사평가원 보험인정기준 「자71나(3) 인공관절치환술-부분치환-슬관절의 급여기준」","건강보험심사평가원 「2026년 비급여 진료비용 및 제증명수수료 통계」(2026.9.29.) — 1인실 하루 중간금액","국민건강보험공단 2026년 본인부담상한액(2026.1.13. 공지) 및 국민건강보험법 시행령 별표 2","건강보험심사평가원 보험인정기준 「BDDE bridged sodium hyaluronate 60mg 주사제 급여기준」(고시 제2025-143호, 2025.9.1. 시행)","국민건강보험공단 「무릎관절염 치료 연골주사 건강보험 혜택」(건강보험 웹진 2024.8.) — sodium hyaluronate 급여 기준","한국보건의료연구원 신의료기술 고시 — 무릎 골관절염 PRP 관절강내 주사(제2024-254호), 골수 흡입 농축물 관절강내 주사(제2023-128호) 비급여"],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅"},{"t":"00:19","label":"오프닝 · 디제이 여름 인사 · 전문가 가을 소개"},{"t":"00:35","label":"전문가 가을 자기소개"},{"t":"00:47","label":"무릎 퇴행성 관절염이란"},{"t":"01:21","label":"인공관절 수술 급여기준"},{"t":"02:16","label":"현실 케이스 — 일흔 살·3등급 인공관절"},{"t":"03:13","label":"로봇 보조 수술 — 급여와 비급여"},{"t":"04:05","label":"연골 주사 급여기준"},{"t":"05:01","label":"입원비와 본인부담상한제"},{"t":"05:42","label":"참여·사연 안내"},{"t":"06:03","label":"오늘 당장 챙길 3가지"},{"t":"06:39","label":"다음 화 예고 · 클로징"}],"views":null,"parent":null},{"id":"XuXuoiCZe-o","kind":"long","title":"지금 가입하신 보험 중 가장 궁금한 것이 뭔가요?…상담을 편안하게 여는 첫 질문 | MyFC 후원 미니 특집","corner":"후원사 특집","cornerFull":"후원사 특집","date":"2026-12-23","duration":"2:12","durationSec":132,"dj":"여름","expert":null,"guest":null,"summary":"\"지금 가입하신 보험 중에 가장 궁금한 것이 무엇이냐고요.\" 상담은 설명이 아니라 확인에서 시작한다는 한마디를 전합니다. 오늘 고객 한 분에게 이 질문 하나만 먼저 건네 보세요. 그 한 질문이 오늘의 상담을 편안하게 엽니다. 통화 끝에는 다음에 확인할 것을 한 줄로 남기고, 상담 내용은 사실대로 메모합니다. 고객이 원하지 않으면 연락을 재촉하지 마십시오. 욕심내지 않는 상담이 오래 갑니다.","body":"\"지금 가입하신 보험 중에 가장 궁금한 것이 무엇이냐고요.\" 상담은 설명이 아니라 확인에서 시작한다는 한마디를 전합니다. 오늘 고객 한 분에게 이 질문 하나만 먼저 건네 보세요. 그 한 질문이 오늘의 상담을 편안하게 엽니다. 통화 끝에는 다음에 확인할 것을 한 줄로 남기고, 상담 내용은 사실대로 메모합니다. 고객이 원하지 않으면 연락을 재촉하지 마십시오. 욕심내지 않는 상담이 오래 갑니다. 보험설계사 매칭 플랫폼 MyFC(myfc.co.kr)가 후원하는 미니 특집이며, 운영은 더리치랩 주식회사입니다.","keywords":["MyFC","첫 질문"],"points":["오늘 고객 한 분에게 \"지금 가입하신 보험 중에 가장 궁금한 것이 무엇인지\" 먼저 묻기 — 그 한 질문이 상담을 편안하게 엽니다.","통화 끝에는 다음에 확인할 것을 한 줄로 남기기 — 좋은 질문은 고객이 스스로 답을 찾게 돕습니다.","오늘의 부탁은 하나만 — 욕심내지 않는 상담이 오래 갑니다. 상담 내용은 사실대로 메모하고, 고객이 원하지 않으면 연락을 재촉하지 않습니다."],"sources":["MyFC 홈페이지 — \"검증된 보험설계사만 있는 곳 MyFC\", 경력·전문 분야·상담 가능 지역·언어·후기 공개, 상담 신청·후기·보험IN Q&A (확인일 2026-12-19)","MyFC 공식 유튜브 / @myfc_official — \"MyFC | 보험 상담, 사람부터\", 상담 전 정리할 질문·설계사 선택 확인 내용 안내 (확인일 2026-12-19)","더리치랩(주) MyFC 플랫폼 안내 — 퍼스널 브랜딩(경력 시각화), 실제 고객 후기 기반 노출, 클릭당 과금(CPC) 광고","MyFC 설계사 업무 포털 · 보험금 청구 도구","MyFC 서비스 이용약관(시행 2026.9.1.) — 설계사 회원 자격 확인 정보 제출, 프로필 정보 진실 등록 의무, 상담 내용 비밀 유지","MyFC App Store 소개 — 실제 상담 고객 후기, 상담 종료 요청, 원하는 채널 상담"],"timeline":[{"t":"00:00","label":"오프닝 — MyFC 핵심 소개"},{"t":"01:10","label":"오늘의 영업 한마디 — 상담은 설명이 아니라 확인에서 시작한다"},{"t":"01:55","label":"클로징 — MyFC 안내 · 외부 광고·제휴 문의"}],"views":null,"parent":null},{"id":"k2YDNYG99Ig","kind":"long","title":"청약 1순위라고 믿었던 통장, 공고일이 어긋나면 청약 자체가 안 됩니다","corner":"실전·지식","cornerFull":"실전·지식 로테이션","date":"2026-12-23","duration":"5:49","durationSec":349,"dj":"여름","expert":null,"guest":null,"summary":"청약 일순위라고 믿었던 통장으로 청약 자체가 안 되는 사람이 있습니다. 이유는 딱 하나, 기준일이 어긋났기 때문입니다. 11월 기준금리는 3.25%로 올랐고, 주담대 평균금리는 4.98%로 14년 7개월 만에 가장 높았습니다. 같은 달 전국 청약 경쟁률은 5.21대 1, 서울은 69.02대 1, 경기는 1.65대 1. 국토교통부가 발표한 10월 미분양은 67,412호로 다시 늘었습니다.","body":"청약 일순위라고 믿었던 통장으로 청약 자체가 안 되는 사람이 있습니다. 이유는 딱 하나, 기준일이 어긋났기 때문입니다. 11월 기준금리는 3.25%로 올랐고, 주담대 평균금리는 4.98%로 14년 7개월 만에 가장 높았습니다. 같은 달 전국 청약 경쟁률은 5.21대 1, 서울은 69.02대 1, 경기는 1.65대 1. 국토교통부가 발표한 10월 미분양은 67,412호로 다시 늘었습니다. 이 숫자들을 설계사의 언어로 옮기고, 청약 통장의 가입기간·예치금·가점 84점, 그리고 중도금과 잔금 대출의 다른 점을 기초부터 정리했습니다.","keywords":["청약","기준금리"],"points":["금리는 올렸고, 대출 한도는 줄었습니다. 기준금리 3.25%, 주담대 평균 4.98%. 은행권 DSR 40%에 스트레스 금리(수도권·규제지역 +3.00%p, 지방 +0.75%p)까지 붙어 한도가 계산됩니다. 중도금 대출이 DSR 밖이라고 해서 잔금대출까지 자유로운 것은 아닙니다.","청약 시장은 지역 차이가 큽니다. 11월 경쟁률은 전국 5.21대 1, 서울 69.02대 1, 경기 1.65대 1. 같은 달 전국 29개 단지 중 17곳이 1순위에서 미달했습니다. 미분양은 67,412호로 다시 늘었고, 절반 이상이 지방입니다.","청약 1순위는 신청일이 아니라 최초 입주자모집공고일 기준입니다. 민영주택은 가입기간과 예치금(공고일 주소지·전용면적 기준), 국민주택은 무주택세대구성원과 납입횟수. 경쟁이 붙으면 민영주택은 가점 84점(무주택기간 32·부양가족 35·통장 17)으로 갑니다."],"sources":["1. 금리는 올렸고, 대출 한도는 줄었습니다. 기준금리 3.25%, 주담대 평균 4.98%. 은행권 DSR 40%에 스트레스 금리(수도권·규제지역 +3.00%p, 지방 +0.75%p)까지 붙어 한도가 계산됩니다. 중도금 대출이 DSR 밖이라고 해서 잔금대출까지 자유로운 것은 아닙니다.","2. 청약 시장은 지역 차이가 큽니다. 11월 경쟁률은 전국 5.21대 1, 서울 69.02대 1, 경기 1.65대 1. 같은 달 전국 29개 단지 중 17곳이 1순위에서 미달했습니다. 미분양은 67,412호로 다시 늘었고, 절반 이상이 지방입니다.","3. 청약 1순위는 신청일이 아니라 최초 입주자모집공고일 기준입니다. 민영주택은 가입기간과 예치금(공고일 주소지·전용면적 기준), 국민주택은 무주택세대구성원과 납입횟수. 경쟁이 붙으면 민영주택은 가점 84점(무주택기간 32·부양가족 35·통장 17)으로 갑니다."],"timeline":[{"t":"00:01","label":"오프닝 — \"청약 1순위라고 믿었던 통장으로, 청약 자체가 안 되는 사람이 있습니다\""},{"t":"00:10","label":"DJ 여름 인사"},{"t":"00:12","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:25","label":"오늘 다룰 것 — 금리·청약·미분양, 12월 시장 숫자"},{"t":"00:36","label":"기준금리 3.25% — 11월 26일 0.25%p 인상, 금통위 5 대 2"},{"t":"00:51","label":"주담대 평균 4.98% — 6개월 연속 상승, 14년 7개월 만에 최고"},{"t":"01:02","label":"DSR 40%와 스트레스 금리 — 수도권 +3.0%p, 지방 +0.75%p"},{"t":"01:22","label":"중도금은 규제 밖, 잔금대출은 다시 심사"},{"t":"01:40","label":"11월 청약 경쟁률 — 전국 5.21대 1, 서울 69.02대 1, 경기 1.65대 1"},{"t":"02:05","label":"미분양 67,412호 — 지방 50,222호로 4.9% 증가"},{"t":"02:24","label":"10월 아파트 매매거래 — 전국 41,965건, 서울 4,231건"},{"t":"02:36","label":"청약 기초 ① 민영주택 1순위 — 가입기간과 예치금"},{"t":"02:54","label":"청약 기초 ② 예치금 기준 — 주소지와 전용면적으로 결정"},{"t":"03:15","label":"청약 기초 ③ 국민주택 — 무주택세대구성원과 납입횟수"},{"t":"03:35","label":"청약 가점 84점 — 무주택기간 32 · 부양가족 35 · 통장 17"},{"t":"03:58","label":"설계사가 넘지 말아야 할 선"},{"t":"04:23","label":"인터뷰·익명 사연 안내 (dailysalesradio@gmail.com)"},{"t":"04:36","label":"오늘의 정리"},{"t":"05:01","label":"오늘의 질문 — 고객이 청약을 준비한다면 먼저 확인할 것"},{"t":"05:17","label":"클로징 · 인터뷰 안내 · 광고입니다"},{"t":"05:34","label":"다음 편 예고 — 목요일 고객 심리·행동경제학 한 스푼"},{"t":"05:38","label":"엔드카드"}],"views":1,"parent":null},{"id":"IH4jE70iyls","kind":"long","title":"\"600만 원 버는 부모님, 부양가족으로 올릴 수 있을까\"…2027년 연말정산 달라지는 것","corner":"세법","cornerFull":"세법 공부","date":"2026-12-23","duration":"7:25","durationSec":445,"dj":"하루","expert":"노을","guest":null,"summary":"부모님이 아르바이트로 1년에 600만 원을 버십니다. 고객이 부모님을 부양가족으로 올리려고 합니다. 2027년 귀속 연말정산에서는 받을 수 있을까요? 답은 \"받을 수 있습니다\"입니다. 다만 내년 초에 하는 2026년 귀속 연말정산에는 아직 종전 기준이 적용되어 받을 수 없습니다.","body":"부모님이 아르바이트로 1년에 600만 원을 버십니다. 고객이 부모님을 부양가족으로 올리려고 합니다. 2027년 귀속 연말정산에서는 받을 수 있을까요? 답은 \"받을 수 있습니다\"입니다. 다만 내년 초에 하는 2026년 귀속 연말정산에는 아직 종전 기준이 적용되어 받을 수 없습니다. 2027년 1월 1일부터 부양가족 기본공제 소득요건이 소득금액 100만 원에서 300만 원으로, 근로소득만 있으면 총급여 500만 원에서 750만 원으로 완화되기 때문입니다. 이번 편에서는 2027년부터 달라지는 부양가족 기본공제, 월세 세액공제 1,400만 원, 근로장려금·청년 IRP, 출산지원금 비과세·출산입양 세액공제 폐지, 주택 관련 공제 실제 거주 요건, 신용카드 소득공제·학원비, 프리랜서 원천징수율 2%까지 설계사가 고객 상담에서 짚어 줄 핵심만 정리했습니다.","keywords":["부양가족 공제","연말정산","기본공제","세액공제","거주 기준","원천징수"],"points":["2026년 귀속 연말정산에는 종전 기준(소득금액 100만 원·총급여 500만 원)이 적용된다는 점을 먼저 안내하고, 부양가족·월세 공제의 완화 기준은 2027년 귀속분부터라고 구분해 말씀해 주십시오.","고객의 월세, 근로장려금, 청년 IRP, 학원비, 신용카드 사용 내역을 내년에 달라지는 항목별로 점검해 주십시오.","프리랜서 원천징수율이 3%에서 2%로 낮아져도(보험모집인 등 일부 업종은 3% 유지) 종합소득세 신고 때 정산된다는 점과 원천징수영수증을 모아 둬야 한다는 점을 안내해 주십시오."],"sources":["1. 2026년 귀속 연말정산에는 종전 기준(소득금액 100만 원·총급여 500만 원)이 적용된다는 점을 먼저 안내하고, 부양가족·월세 공제의 완화 기준은 2027년 귀속분부터라고 구분해 말씀해 주십시오.","2. 고객의 월세, 근로장려금, 청년 IRP, 학원비, 신용카드 사용 내역을 내년에 달라지는 항목별로 점검해 주십시오.","3. 프리랜서 원천징수율이 3%에서 2%로 낮아져도(보험모집인 등 일부 업종은 3% 유지) 종합소득세 신고 때 정산된다는 점과 원천징수영수증을 모아 둬야 한다는 점을 안내해 주십시오."],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅 — 2027년 1월 1일, 부양가족 기본공제 기준 300만 원·총급여 750만 원"},{"t":"00:22","label":"오프닝 · 디제이 하루 인사 · 전문가 노을 소개"},{"t":"00:38","label":"전문가 노을 자기소개"},{"t":"00:55","label":"부양가족 기본공제 소득요건"},{"t":"01:38","label":"현실 케이스 — 부모님 아르바이트 600만 원"},{"t":"02:24","label":"월세 세액공제"},{"t":"03:01","label":"근로장려금·청년 IRP"},{"t":"03:43","label":"출산지원금 비과세·출산입양 세액공제 폐지"},{"t":"04:14","label":"주택 관련 공제 — 실제 거주 요건"},{"t":"04:51","label":"신용카드 소득공제·학원비"},{"t":"05:16","label":"프리랜서 원천징수율"},{"t":"05:56","label":"참여·사연 안내"},{"t":"06:16","label":"오늘 당장 챙길 3가지"},{"t":"06:52","label":"다음 화 예고 · 클로징"}],"views":null,"parent":null},{"id":"3ZFmAcveHiE","kind":"long","title":"소개 부탁 문자에 답장이 없던 고객, 3년 전 계약일 한 통에 먼저 전화했습니다","corner":"영업·관리","cornerFull":"영업·관리 로테이션","date":"2026-12-23","duration":"6:00","durationSec":360,"dj":"하루","expert":null,"guest":null,"summary":"단골 고객에게 \"잘 아시는 분 있으면 소개 부탁드려요\"라고 문자를 보냈습니다. 읽음 표시만 남기고 답장은 없었습니다. 한 달 뒤, 그 고객이 먼저 전화를 걸어옵니다. \"실장님, 제 동생이 결혼하는데요. 실장님께 상담받아 보라고 해도 될까요?\" 그 설계사가 대신 보낸 건 소개 부탁이 아니라, 3년 전에 계약했던 날을 기억한 문자 한 통이었습니다. 부탁을 더 세게 하면 멀어지고, 부탁을 내려놓았더니 고객이 먼저 물어왔습니다.","body":"단골 고객에게 \"잘 아시는 분 있으면 소개 부탁드려요\"라고 문자를 보냈습니다. 읽음 표시만 남기고 답장은 없었습니다. 한 달 뒤, 그 고객이 먼저 전화를 걸어옵니다. \"실장님, 제 동생이 결혼하는데요. 실장님께 상담받아 보라고 해도 될까요?\" 그 설계사가 대신 보낸 건 소개 부탁이 아니라, 3년 전에 계약했던 날을 기억한 문자 한 통이었습니다. 부탁을 더 세게 하면 멀어지고, 부탁을 내려놓았더니 고객이 먼저 물어왔습니다. 오늘은 기존 고객 관리와 소개에 대해, 부탁하기 전에 먼저 챙겨야 할 것들을 꺼내 봅니다. 고객 이탈률을 5%만 낮춰도 이익이 25%에서 95%까지 오른다는 하버드비즈니스리뷰 정리, 한 보험 중개 회사에서 이탈률을 5% 줄였더니 이익이 50% 늘었다는 1990년 연구, 소개받은 고객의 6년 기준 가치가 16% 높다는 2011년 마케팅 연구까지 숫자로 확인한 뒤, 계약 다음 날의 세 줄 정리 문자, 계약일에 거는 전화, 이름 옆에 적어 두는 약속 한 줄을 차례로 소개합니다. 그리고 꼭 짚어야 할 선도 함께 봅니다. 고객이 준 지인의 번호로 바로 전화하면 개인정보보호법 제17조·제71조의 위험이 있고, 영리 목적의 문자는 정보통신망법 제50조에 따라 미리 받은 명시적 동의가 필요하며, 소개 사례금은 보험업법 제98조가 금지하는 특별이익에 걸릴 수 있습니다. 소개는 연락처를 받지 말고 내 연락처를 건네는 방식으로 — 오늘 방송의 핵심입니다.","keywords":["고객 소개","이탈률","고객 관리"],"points":["계약 다음 날, \"어제 안내드린 내용을 가족이 읽어도 알아보시게 세 줄로 정리해 두었습니다. 필요하실 때 보여 주세요.\" 이 한 줄을 보내 보세요.","계약한 날에 딱 한 가지만 묻습니다. \"지난 1년 동안 결혼·출산·이사·직업처럼 생활이 달라진 일이 있으셨어요?\" 상품이 아니라 생활을 먼저 묻는 전화입니다.","소개는 연락처를 받지 말고 내 번호를 건네는 방식으로. \"제 번호를 그분께 전해 주시고, 편하실 때 먼저 연락 달라고 해 주세요.\""],"sources":["기존 고객에게 연락할 때, 여러분이 가장 먼저 꺼내는 말은 무엇인가요? 번호 하나만 댓글로 남겨 주세요!","1 요즘 어떠세요? 2 갱신 안내드립니다 3 주변에 소개 부탁드려요 4 보장 한번 점검해 드릴게요"],"timeline":[{"t":"00:01","label":"오프닝 — 단골 고객의 부탁 문자, 답장 없는 한 달"},{"t":"00:34","label":"디제이 하루 인사"},{"t":"00:38","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:50","label":"숫자 ① 이탈률 5% 낮추면 이익 25~95% 증가 (HBR 정리)"},{"t":"01:03","label":"숫자 ② 보험 중개 회사: 이탈률 5% 줄이면 이익 50% 증가 (1990)"},{"t":"01:25","label":"아이디어 ① 계약 다음 날 '세 줄 정리' 문자"},{"t":"01:50","label":"아이디어 ② 계약한 날에 거는 전화 — \"생활이 달라진 일이 있으셨어요?\""},{"t":"02:18","label":"아이디어 ③ 이름 옆에 적어 두는 약속 한 줄"},{"t":"02:36","label":"꼭 짚어야 할 것 — 연락처를 동의 없이 넘기면 (개인정보보호법 제17조·제71조)"},{"t":"02:55","label":"영리 목적 문자 — 정보통신망법 제50조 (사전 동의·야간)"},{"t":"03:06","label":"소개 안전선 — 연락처를 받지 말고, 내 번호를 건네기"},{"t":"03:17","label":"소개 사례금 — 보험업법 제98조 특별이익 제공 금지"},{"t":"03:34","label":"소개 부탁 문장 바꾸기 — \"제 연락처만 조용히 전해 주세요\""},{"t":"03:49","label":"아이디어 ④ 사고 났을 때, 고객이 찾는 한 장"},{"t":"04:06","label":"오늘 저녁 10분 실천 — 고마웠던 일 한 줄 적기"},{"t":"04:19","label":"인터뷰·익명 사연 안내 (dailysalesradio@gmail.com)"},{"t":"04:34","label":"숫자 ③ 소개받은 고객, 6년 기준 가치 16% 높음 (2011, Journal of Marketing)"},{"t":"04:57","label":"오늘 초점 정리"},{"t":"05:14","label":"오늘의 질문"},{"t":"05:32","label":"인터뷰 안내 · \"광고입니다\""},{"t":"05:41","label":"다음 편 예고 — 목요일 업종별 고객 대화 토픽"},{"t":"05:50","label":"엔드카드"}],"views":1,"parent":null},{"id":"_5JyR4otGes","kind":"long","title":"올해 잘한 게 없어 보이는 밤, 채점표 밖에서 지켜온 것들","corner":"저녁 위로","cornerFull":"저녁 위로·익명 사연","date":"2026-12-23","duration":"5:48","durationSec":348,"dj":"하루","expert":null,"guest":null,"summary":"연말만 되면, 유독 자주 꺼내 보게 되는 질문이 있습니다. \"올해, 잘한 게 있나?\" 달력은 한 장 남았는데, 머릿속 채점표는 벌써 여러 번 접었다 폈다 했지요. 계약은 몇 건이었나, 상담은 몇 번이나 이어졌나, 실적은 작년보다 나았나. 숫자로 적을 수 있는 것들만 줄 세워 놓고, 그 옆에 올해의 나를 세워 봅니다. 그런데 채점표는 늘 한쪽 방향으로만 매겨집니다.","body":"연말만 되면, 유독 자주 꺼내 보게 되는 질문이 있습니다. \"올해, 잘한 게 있나?\" 달력은 한 장 남았는데, 머릿속 채점표는 벌써 여러 번 접었다 폈다 했지요. 계약은 몇 건이었나, 상담은 몇 번이나 이어졌나, 실적은 작년보다 나았나. 숫자로 적을 수 있는 것들만 줄 세워 놓고, 그 옆에 올해의 나를 세워 봅니다. 그런데 채점표는 늘 한쪽 방향으로만 매겨집니다. 못 한 것은 또렷이 적히는데, 해낸 것은 너무 빨리 지워지거든요. 오늘 저녁 위로에서는 실적표에는 적히지 않았지만 여러분이 한 해 동안 지켜온 것들을 하나씩 꺼내 봅니다. \"덕분에 마음이 놓인다\"고 전화를 끊던 고객님의 한마디, 약속보다 십 분 일찍 도착해 기다렸던 일, 거절을 받고도 문을 조용히 닫아 드린 일, 가족이 잠든 뒤 조용히 내일을 준비한 저녁. 숫자가 되지 않았다고 해서 없었던 일은 아니니까요. 올해 잘한 게 없어 보이는 밤이라면, 한 번도 포기하지 않은 날이 있었다는 것만 떠올려 보세요. 오늘 가져가실 한 문장 — \"한 해의 값은 숫자로 매기지 못하고, 숫자 밖에서 지켜온 것들이 그 해를 지킨다.\" 오늘 저녁 퇴근길에 해 보실 세 가지와 오늘의 질문도 함께 보내 드립니다.","keywords":["거절","퇴근길"],"points":[],"sources":[],"timeline":[{"t":"00:01","label":"오프닝 — \"올해, 잘한 게 있나?\""},{"t":"00:26","label":"DJ 하루 인사"},{"t":"00:31","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:44","label":"오늘 저녁, 사무실을 나서는 발걸음이 무거운 이유"},{"t":"01:02","label":"일 년을 돌아보라는 말이 어려운 까닭"},{"t":"01:21","label":"우리가 한 해를 채점할 때 쓰는 숫자는"},{"t":"01:27","label":"채점표는 한쪽 방향으로만 매겨집니다"},{"t":"01:45","label":"실적표에 적히지 않은 한마디 — \"덕분에 마음이 놓인다\""},{"t":"02:01","label":"숫자가 되지 않은 것들"},{"t":"02:14","label":"숫자가 되지 않았다고 해서, 없었던 일은 아닙니다"},{"t":"02:18","label":"연말에 먼저 떠오르는 것"},{"t":"02:33","label":"한 해 동안 받은 감사도 여러분이 지켜온 것들입니다"},{"t":"02:53","label":"올해 잘한 게 없어 보인다면 — 한 번도 포기하지 않은 날"},{"t":"03:11","label":"올해 지킨 것들은 대개 조용합니다"},{"t":"03:25","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"03:58","label":"오늘 가져가실 한 문장"},{"t":"04:07","label":"오늘 저녁, 퇴근길에 해 보실 것 세 가지"},{"t":"04:33","label":"오늘의 질문 — '이건 잘했어'라고 말하고 싶은 하나는?"},{"t":"04:53","label":"인터뷰·익명 사연 안내 ②"},{"t":"05:02","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"05:08","label":"다음 편 예고 — 오늘 밤 9시 금감원 분쟁사례 이야기"},{"t":"05:17","label":"내일 아침 7시 아침 영업 라디오 · 내일 저녁 7시 크리스마스 이브 저녁 위로"},{"t":"05:34","label":"엔드카드"}],"views":1,"parent":null},{"id":"0VEy-ZQWLYk","kind":"long","title":"\"두 달 뒤 혈액검사\" 알리지 않았다며 해지한 보험사, 금감원 분조위가 뒤집은 이유","corner":"분쟁사례·판례","cornerFull":"분쟁사례·판례 공부","date":"2026-12-23","duration":"7:18","durationSec":438,"dj":"하루","expert":"노을","guest":null,"summary":"간편심사보험에 가입하기 직전 건강검진에서 혈소판 수치가 낮게 나와 정밀검사(골수검사)를 받았고 결과가 괜찮아 \"두 달 뒤 혈액검사를 다시 받아 보라\"는 말을 들었다면, 이 사실을 청약서의 '추가검사 필요소견'으로 알려야 했을까요. 금융분쟁조정위원회는 알리지 않아도 된다고 결정했습니다. 핵심은 두 가지입니다.","body":"간편심사보험에 가입하기 직전 건강검진에서 혈소판 수치가 낮게 나와 정밀검사(골수검사)를 받았고 결과가 괜찮아 \"두 달 뒤 혈액검사를 다시 받아 보라\"는 말을 들었다면, 이 사실을 청약서의 '추가검사 필요소견'으로 알려야 했을까요. 금융분쟁조정위원회는 알리지 않아도 된다고 결정했습니다. 핵심은 두 가지입니다. '추가검사'는 이상소견이 확인되어 더 정확한 병명 확인을 위해 시행하는 검사이고, 병증에 대한 치료 필요 없이 유지되는 상태에서 하는 정기검사나 추적관찰은 포함되지 않는다는 것입니다. 같은 날 의결된 제2026-9호에서는 신약 임상시험 참여를 위해 병원에 24시간 넘게 머문 것을 '질병으로 인한 입원'으로 볼 수 없다고 판단했습니다. 2026년 7월 24일 금융분쟁조정위원회 의결 제2026-8호·제2026-9호의 내용과 현장에서 고객에게 짚어 줄 포인트를 정리했습니다.","keywords":["금감원 분조위","건강검진","간편심사보험","청약"],"points":["간편심사보험 청약서의 '추가검사 필요소견'은 이상소견이 확인되어 더 정확한 병명을 확인하기 위한 검사이고, 단순 경과관찰·정기검사는 포함되지 않습니다.","'질병으로 인한 입원'은 치료나 관리 목적이 있었는지가 기준이고, 임상시험 참여처럼 절차상 병원에 머문 것은 구분됩니다.","고지의무 위반에는 고의나 중과실이 필요하고 증명책임은 보험자에게 있으므로, 거절 통지가 오면 검사 목적과 입원 경위가 담긴 기록을 확인해 볼 수 있습니다."],"sources":["1. 간편심사보험 청약서의 '추가검사 필요소견'은 이상소견이 확인되어 더 정확한 병명을 확인하기 위한 검사이고, 단순 경과관찰·정기검사는 포함되지 않습니다.","2. '질병으로 인한 입원'은 치료나 관리 목적이 있었는지가 기준이고, 임상시험 참여처럼 절차상 병원에 머문 것은 구분됩니다.","3. 고지의무 위반에는 고의나 중과실이 필요하고 증명책임은 보험자에게 있으므로, 거절 통지가 오면 검사 목적과 입원 경위가 담긴 기록을 확인해 볼 수 있습니다."],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅"},{"t":"00:16","label":"오프닝 · 디제이 하루 인사 · 전문가 노을 소개"},{"t":"00:35","label":"전문가 노을 자기소개"},{"t":"00:55","label":"간편심사보험과 일반보험의 차이"},{"t":"01:30","label":"현실 케이스 — 두 달 뒤 혈액검사 권유"},{"t":"01:50","label":"분조위 제2026-8호 사실관계"},{"t":"02:32","label":"추가검사 해석 — 추적관찰과 구분"},{"t":"03:28","label":"질병으로 인한 입원 — 제2026-9호"},{"t":"04:13","label":"임상시험 입원을 어떻게 봤나"},{"t":"04:58","label":"현장에서 기억할 기준"},{"t":"05:34","label":"참여·사연 안내"},{"t":"05:57","label":"오늘 당장 챙길 3가지"},{"t":"06:41","label":"다음 화 예고 · 클로징"}],"views":5,"parent":null},{"id":"To7Y1Rupsz4","kind":"long","title":"MRI 한 번 더 찍었을 뿐인데…펫보험 보장률 70%가 20%로 뚝, 청구 전에 확인할 것","corner":"아침 브리핑","cornerFull":"아침 영업 라디오","date":"2026-12-22","duration":"5:26","durationSec":326,"dj":"여름","expert":null,"guest":null,"summary":"\"MRI 한 번 더 찍었을 뿐인데, 보험금이 뚝 떨어졌습니다.\" 오늘 새벽 이투데이가 주요 손해보험사 장기 반려견보험 5종 약관을 분석한 결과, 4종이 MRI·CT 같은 고액 검사 확대보장을 연간 1회로 제한하고 있었습니다. 보상비율 70% 상품도 MRI를 두 번 찍으면 누적 실질 보장률이 43.3~48%까지 떨어집니다.","body":"\"MRI 한 번 더 찍었을 뿐인데, 보험금이 뚝 떨어졌습니다.\" 오늘 새벽 이투데이가 주요 손해보험사 장기 반려견보험 5종 약관을 분석한 결과, 4종이 MRI·CT 같은 고액 검사 확대보장을 연간 1회로 제한하고 있었습니다. 보상비율 70% 상품도 MRI를 두 번 찍으면 누적 실질 보장률이 43.3~48%까지 떨어집니다. 오늘(12/22)부터는 동물병원 진료비 표준영수증 시범사업이 시작되고, 내년 1월 1일 체결 계약부터는 보험 판매수수료 4년 분급제가 시행됩니다. 간밤 코스피는 2.72% 오른 5,290.34에 마감했고, 12월 1~20일 수출은 789억 달러로 역대 최대를 기록했습니다. 오늘 현장에서 고객에게 바로 쓸 상담 팁까지 정리했습니다.","keywords":["펫보험","코스피","판매수수료 분급제"],"points":["펫보험은 '보상비율'보다 '고액 검사 확대보장 횟수'를 먼저 봐야 합니다. MRI·CT 확대보장이 연간 1회면 두 번째 검사부터는 일반 의료비 하루 한도(예: 15만 원)만 적용돼, 150만 원을 쓰고 65만~72만 원만 받을 수 있습니다.","오늘(12/22)부터 동물병원 진료비 표준영수증 시범사업이 시작됩니다(2/21까지, 50여 곳 → 연말 100여 곳 예상). 진료·입원·백신 비용과 호텔·미용·용품비가 구분돼 찍히니, 청구 전에 항목이 나뉘었는지 같이 확인해 주세요. 권고 양식이라 미참여 병원은 예전처럼 서류를 따로 챙겨야 합니다.","내년 1월 1일 체결 계약부터 판매수수료 4년 분급이 시작됩니다. 첫 달 봉투는 얇아지고, 오래 유지되는 계약이 곧 소득이 됩니다. 지금 상담에서 약관의 그 한 줄을 정직하게 설명해 두는 것이 내년의 내 소득을 지킵니다."],"sources":["이투데이 2026-12-22 05:00 「MRI 한 번 더 찍었을 뿐인데…펫보험 보장률 70% 안팎서 20%로」 (권현원 기자) — 주요 손보사 장기 반려견보험 5종 약관 분석, 두 차례 MRI(각 75만 원) 시 보험금 65만~72만 원·누적 실질 보장률 43.3~48%","농림축산식품부 2026-12-20 보도자료 「동물병원 진료비 표준영수증으로 반려동물 보험 청구 한번에!」 — 2026.12.22~2027.2.21 시범사업, 동물병원 50여 곳(연말 100여 곳 예상), 표준영수증 기재 항목(연합뉴스·이데일리·뉴시스 교차 확인)","금융위원회 「보험 판매수수료 제도 개편 방안」·보험업감독규정 개정(2026-11-09) — 2027.1.1 체결 계약부터 4년 분급, 2029.1월부터 7년 분급, 지급한도 기준","뉴데일리 2026-12-21 「수수료 늦게 받는 것도 모자라 총액까지 깎인다…GA업계 내년 '첩첩산중'」 — 한국보험대리점협회 추산 수수료 수입 20~30%↓·재원 8~10%↓","연합뉴스 2026-12-21 「산타랠리 기대 키우나…코스피 2.7% 오른 5,290 마감」·관세청 12월 1~20일 수출입 현황(잠정) — 수출 789억 달러(+83.5%), 반도체 수출 +237.3%"],"timeline":[{"t":"00:00","label":"오프닝 — MRI 한 번 더 찍었을 뿐인데, 보험금이 뚝 떨어졌습니다"},{"t":"00:12","label":"DJ 여름 인사"},{"t":"00:15","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:25","label":"오늘 새벽 이투데이 보도 — 반려견보험 5종 중 4종, 고액 검사 확대보장 연 1회"},{"t":"00:37","label":"MRI 75만 원·CT 55만 원 (5kg 기준 중간값)"},{"t":"00:53","label":"같은 상품, MRI 두 번 찍으면 — 첫 검사 50만~57만 원 → 두 번째 15만 원"},{"t":"01:14","label":"백오십만 원 쓰고 65만~72만 원 — 누적 실질 보장률 43.3~48%"},{"t":"01:29","label":"오늘부터 동물병원 진료비 표준영수증 시범사업 (2/21까지·50여 곳)"},{"t":"02:04","label":"권고 양식이라는 점 — 참여하지 않는 병원은 예전처럼 서류를 따로"},{"t":"02:11","label":"내년 1월 1일 계약부터 수수료 4년 분급 (2029년부터 7년)"},{"t":"02:30","label":"지급한도도 계약체결비용·표준해약공제액 중 낮은 금액으로"},{"t":"02:37","label":"GA협회 추산 — 수수료 수입 20~30%↓ · 재원 8~10%↓"},{"t":"02:47","label":"뒤집어 보면 — 계약이 오래 유지될수록 내 소득도 오래 따라옵니다"},{"t":"02:59","label":"밤사이 시장 — 코스피 5,290.34 (+2.72%) · 외국인 12거래일 연속 매도"},{"t":"03:08","label":"12월 1~20일 수출 789억 달러 (+83.5%) 역대 최대 · 반도체 +237.3%"},{"t":"03:27","label":"오늘의 영업 상담 팁 — 고객이 MRI 보험금을 물을 때"},{"t":"03:31","label":"\"증권에서 고액 검사 담보가 연간 몇 회인지 보셨어요?\""},{"t":"03:52","label":"청구 전에 같이 볼 것 — 표준영수증 진료비·미용·용품 구분 확인"},{"t":"04:02","label":"오늘 가져갈 한 문장 — 판단은 고객이, 정보는 정확하게"},{"t":"04:20","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"04:35","label":"오늘의 질문 — 오늘 고객에게 먼저 연락해 볼 소식"},{"t":"04:52","label":"인터뷰·익명 사연 안내 ②"},{"t":"05:01","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"05:04","label":"다음 편 예고 — 오늘 오전 9시 수술·치료법 공부 (척추관 협착증·디스크 수술)"},{"t":"05:14","label":"엔드카드"}],"views":4,"parent":null},{"id":"bpKvwQPOUmw","kind":"long","title":"허리 수술 권유받았는데 물리치료는 두 달뿐…건강보험 급여를 못 받는 경우","corner":"수술·치료법","cornerFull":"수술·치료법 공부","date":"2026-12-22","duration":"7:32","durationSec":452,"dj":"여름","expert":"가을","guest":null,"summary":"\"척추관 협착증 수술은 수술 전 1년 이내에 3개월 이상 보존적 치료를 받았는데도 증상이 좋아지지 않았어야 하고, 여기에 수술 직전 6주 이내에 2주 이상의 치료 기록이 더 있어야 건강보험 급여로 인정됩니다.\" 물리치료를 두 달만 받고 허리 수술을 권유받은 고객은 이 급여기준을 채우기 어렵습니다.","body":"\"척추관 협착증 수술은 수술 전 1년 이내에 3개월 이상 보존적 치료를 받았는데도 증상이 좋아지지 않았어야 하고, 여기에 수술 직전 6주 이내에 2주 이상의 치료 기록이 더 있어야 건강보험 급여로 인정됩니다.\" 물리치료를 두 달만 받고 허리 수술을 권유받은 고객은 이 급여기준을 채우기 어렵습니다. 오늘은 전문가 가을과 함께 척추관 협착증·허리디스크 수술과 척추 MRI, 인공디스크의 건강보험 급여 기준(보건복지부 고시 제2024-297호·제2023-293호)을 정리했습니다. 인공디스크는 치료재료가 비급여이고, 입원 진료 본인부담률은 20%입니다.","keywords":["척추관 협착증","건강보험","물리치료","급여·비급여"],"points":["척추관 협착증·디스크 수술 상담에서는 수술 전 1년 이내 3개월 이상의 보존적 치료 기록과, 수술 직전 6주 이내 2주 이상의 치료 기록이 있는지 먼저 확인합니다. 물리치료 두 달만으로는 기준을 채우기 어렵습니다.","척추 MRI는 명백한 신경학적 이상 증상과 판독 결과가 기록된 경우에만 급여입니다(퇴행성 질환 기준, 처음 1회·특수촬영 1회). 조건에 맞지 않으면 병원 권유로 찍어도 비급여이니, 원내 비급여 금액을 미리 확인해 안내합니다.","유합술·인공디스크는 적응증과 금기증을 확인하고, 인공디스크 치료재료가 비급여라는 점과 입원 본인부담률 20%, 상급병실·비급여 재료비는 본인부담상한제에서 빠진다는 점을 함께 설명합니다."],"sources":["건강보험심사평가원 보험인정기준 「고정기기를 이용한 자46 척추고정술의 급여기준」(보건복지부 고시 제2024-297호, 2025.1.1. 시행)","건강보험심사평가원 보험인정기준 「인공디스크를 이용한 추간판 전치환술의 급여기준」(보건복지부 고시 제2024-297호, 2025.1.1. 시행)","건강보험심사평가원 「척추 자기공명영상진단(MRI) 급여기준」(보건복지부 고시 제2023-293호, 2024.1.1. 시행) 및 심평원 FAQ(2024.9.23.)","건강보험심사평가원 심사지침(공고 제2024-235호, 2024.11.1. 진료분부터) — 척추수술 보존적 치료 일반원칙 등","국민건강보험법 시행령 별표 2(입원 진료 본인부담률 20%, 식대 50%) 및 본인부담상한제","건강보험심사평가원 「요양급여의 적용기준 및 방법에 관한 세부사항」 — 조기수술 인정 기준"],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅"},{"t":"00:15","label":"오프닝 · 디제이 여름 인사 · 전문가 가을 소개"},{"t":"00:31","label":"전문가 가을 자기소개"},{"t":"00:45","label":"척추관 협착증과 디스크란"},{"t":"01:20","label":"척추 MRI 급여기준"},{"t":"02:22","label":"척추유합술 급여기준"},{"t":"03:12","label":"현실 케이스 — 물리치료 두 달과 수술 급여"},{"t":"04:00","label":"인공디스크 급여기준"},{"t":"04:46","label":"금기·적용되지 않는 경우"},{"t":"05:17","label":"입원 본인부담과 본인부담상한제"},{"t":"05:53","label":"참여·사연 안내"},{"t":"06:14","label":"오늘 당장 챙길 3가지"},{"t":"07:00","label":"다음 화 예고 · 클로징"}],"views":null,"parent":null},{"id":"HzM8REGl4B8","kind":"short","title":"겨울철 수면 습관, 첫째는 수면입니다 #Shorts | DJ 봄의 주말 매거진","corner":"쇼츠","cornerFull":"DJ 봄의 주말 매거진","date":"2026-12-22","duration":null,"durationSec":null,"dj":"봄","expert":null,"guest":null,"summary":"겨울에는 해가 늦게 뜨고 일찍 져서 몸의 시계도 느슨해지기 쉽습니다. 주말에도 기상 시간을 평일과 한 시간 안쪽으로 맞추고, 아침에 십 분 정도 햇빛을 쬐고, 잠들기 한 시간 전부터 조명을 낮춰 보세요. 낮잠은 스무 분을 넘기지 않는 것이 좋습니다.","body":"겨울에는 해가 늦게 뜨고 일찍 져서 몸의 시계도 느슨해지기 쉽습니다. 주말에도 기상 시간을 평일과 한 시간 안쪽으로 맞추고, 아침에 십 분 정도 햇빛을 쬐고, 잠들기 한 시간 전부터 조명을 낮춰 보세요. 낮잠은 스무 분을 넘기지 않는 것이 좋습니다.","keywords":["수면","주말매거진","수면습관","겨울건강","컨디션관리","아침햇빛"],"points":[],"sources":[],"timeline":[],"views":306,"parent":"zj_X15o9JME"},{"id":"n76T12xxRig","kind":"long","title":"고객은 만나기 전에 이미 당신을 봅니다…먼저 찾게 만드는 프로필·상담 준비 3가지 | MyFC 후원 미니 특집","corner":"후원사 특집","cornerFull":"후원사 특집","date":"2026-12-22","duration":"5:33","durationSec":333,"dj":"여름","expert":null,"guest":null,"summary":"\"고객은 나를 만나기 전에 이미 화면에서 나를 봅니다.\" 상담 신청이 들어와도 첫 통화가 어색했다면, 문제는 말솜씨가 아니라 상담 전 준비에 있었을 수 있습니다. 오늘은 고객이 먼저 찾게 만드는 프로필과 상담 준비 세 가지를 정리했습니다. ① 프로필은 내 소개가 아니라 고객이 확인할 정보로 — 전문 분야는 한 줄로 좁히고, 상담 가능 지역·언어·시간대와 경력·자격은 사실만 적습니다.","body":"\"고객은 나를 만나기 전에 이미 화면에서 나를 봅니다.\" 상담 신청이 들어와도 첫 통화가 어색했다면, 문제는 말솜씨가 아니라 상담 전 준비에 있었을 수 있습니다. 오늘은 고객이 먼저 찾게 만드는 프로필과 상담 준비 세 가지를 정리했습니다. ① 프로필은 내 소개가 아니라 고객이 확인할 정보로 — 전문 분야는 한 줄로 좁히고, 상담 가능 지역·언어·시간대와 경력·자격은 사실만 적습니다. ② 상담 전 3분 — 고객이 남긴 상담 신청 내용을 두 번 읽고, 첫 통화에서 물어볼 질문 세 개를 미리 적어 둡니다. 설명보다 확인을 먼저 합니다. ③ 상담 뒤에는 한 장 기록 — 무엇을 묻고 안내했는지 사실대로 남기고, 후기는 고객이 자발적으로 남길 때만 부탁드립니다. 보험설계사 매칭 플랫폼 MyFC(myfc.co.kr)가 후원하는 미니 특집이며, 운영은 더리치랩 주식회사입니다.","keywords":["프로필","MyFC"],"points":["프로필은 내 소개가 아니라 고객이 확인할 정보 — 전문 분야·지역·언어·시간은 사실만 구체적으로.","상담 전 3분: 고객이 남긴 내용을 두 번 읽고 확인 질문 세 개를 준비 — 설명보다 확인 먼저.","상담 후 기록을 남기고, 고객이 원하지 않으면 깔끔하게 마무리 — 후기는 자발적으로 남길 때만."],"sources":["MyFC 홈페이지 — \"검증된 보험설계사만 있는 곳 MyFC\", 경력·전문 분야·상담 가능 지역·언어·후기 공개, 상담 신청·후기·보험IN Q&A (확인일 2026-12-19)","MyFC 공식 유튜브 / @myfc_official — \"MyFC | 보험 상담, 사람부터\", 상담 전 정리할 질문·설계사 선택 확인 내용 안내 (확인일 2026-12-19)","더리치랩(주) MyFC 플랫폼 안내 — 퍼스널 브랜딩(경력 시각화), 실제 고객 후기 기반 노출, 클릭당 과금(CPC) 광고","MyFC 설계사 업무 포털 · 보험금 청구 도구","MyFC 서비스 이용약관(시행 2026.9.1.) — 설계사 회원 자격 확인 정보 제출, 프로필 정보 진실 등록 의무, 상담 내용 비밀 유지","MyFC App Store 소개 — 실제 상담 고객 후기, 상담 종료 요청, 원하는 채널 상담"],"timeline":[{"t":"00:00","label":"오프닝 — MyFC 소개"},{"t":"00:46","label":"본론 전환 · 외부 광고·제휴 접수 안내"},{"t":"01:09","label":"실전 팁 ① 고객이 확인할 프로필"},{"t":"02:21","label":"실전 팁 ② 상담 전 3분 준비"},{"t":"03:20","label":"실전 팁 ③ 상담 뒤 기록과 배려"},{"t":"04:11","label":"후기는 고객의 목소리"},{"t":"04:40","label":"약속한 시간을 지키는 배려"},{"t":"04:53","label":"클로징 — MyFC 소개 · 외부 광고·제휴 접수 안내"}],"views":1,"parent":null},{"id":"P5tLaW017vQ","kind":"long","title":"\"정상B(경계)인데 큰일 났어요?\" 건강검진 결과표에 놀란 고객에게 먼저 해 줄 말","corner":"실전·지식","cornerFull":"실전·지식 로테이션","date":"2026-12-22","duration":"5:59","durationSec":359,"dj":"여름","expert":null,"guest":null,"summary":"연말에 건강검진 결과표를 받아 든 고객이 \"정상 비, 경계. 이거 큰일 난 거죠?\" 하며 전화를 걸어옵니다. 그런데 결과표에 적힌 정상A·정상B(경계)·질환의심은 병이냐 아니냐의 판정이 아니라, 다음에 무엇을 확인할지 알려 주는 신호입니다.","body":"연말에 건강검진 결과표를 받아 든 고객이 \"정상 비, 경계. 이거 큰일 난 거죠?\" 하며 전화를 걸어옵니다. 그런데 결과표에 적힌 정상A·정상B(경계)·질환의심은 병이냐 아니냐의 판정이 아니라, 다음에 무엇을 확인할지 알려 주는 신호입니다. 혈압, 공복혈당과 당화혈색소, LDL 콜레스테롤, 간수치 — 검진표 기준과 학회 진료지침을 나란히 놓고, 설계사가 어디까지 정확하게 설명할 수 있는지, 또 넘지 말아야 할 선은 어디인지 정리했습니다.","keywords":["정상B(경계)","건강검진","공복혈당","콜레스테롤","혈압"],"points":["정상B(경계)는 병이 아니라 경계입니다. 보건복지부 기준으로 \"건강에 이상은 없으나 식생활 습관, 환경개선 같은 자가관리와 예방조치가 필요한 사람\" — 다음 검진에서 한 칸 올라갈 수 있다는 신호로 읽습니다.","질환의심은 확정이 아니라 가능성입니다. 혈압·공복혈당·LDL·간수치 모두 검진표 기준 수치가 있고, 한 번의 숫자로 진단하지 않습니다. 질환의심이면 다음 해 3월 31일까지 동네 병·의원에서 확진검사(확진 항목 본인부담 없음)를 받을 수 있습니다.","설계사는 의사가 아닙니다. 진단·처방·약 권유도, \"괜찮아요\"도 \"큰일 났어요\"도 금지. 결과표를 같이 읽어 주고 \"한 번 더 확인해 보세요, 확진검사는 공단 부담이에요\"라고 길을 안내하는 데서 멈춥니다. 결과표를 핑계로 상품 이야기를 얹으면 금융소비자보호법상 부당권유로 비춰질 수 있습니다."],"sources":["1. 정상B(경계)는 병이 아니라 경계입니다. 보건복지부 기준으로 \"건강에 이상은 없으나 식생활 습관, 환경개선 같은 자가관리와 예방조치가 필요한 사람\" — 다음 검진에서 한 칸 올라갈 수 있다는 신호로 읽습니다.","2. 질환의심은 확정이 아니라 가능성입니다. 혈압·공복혈당·LDL·간수치 모두 검진표 기준 수치가 있고, 한 번의 숫자로 진단하지 않습니다. 질환의심이면 다음 해 3월 31일까지 동네 병·의원에서 확진검사(확진 항목 본인부담 없음)를 받을 수 있습니다.","3. 설계사는 의사가 아닙니다. 진단·처방·약 권유도, \"괜찮아요\"도 \"큰일 났어요\"도 금지. 결과표를 같이 읽어 주고 \"한 번 더 확인해 보세요, 확진검사는 공단 부담이에요\"라고 길을 안내하는 데서 멈춥니다. 결과표를 핑계로 상품 이야기를 얹으면 금융소비자보호법상 부당권유로 비춰질 수 있습니다."],"timeline":[{"t":"00:01","label":"오프닝 — \"정상 비, 경계. 이거 큰일 난 거죠?\""},{"t":"00:16","label":"DJ 여름 인사"},{"t":"00:19","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:30","label":"오늘 다룰 것 — 정상A·정상B·질환의심, 결과표 읽는 법"},{"t":"00:40","label":"정상B(경계)의 뜻 — 병은 아니지만 자가관리·예방조치가 필요한 사람"},{"t":"01:00","label":"질환의심의 뜻 — 확정이 아니라 가능성입니다"},{"t":"01:12","label":"혈압 — 정상 120/80 미만, 경계 120~139 또는 80~89, 질환의심 140/90 이상"},{"t":"01:29","label":"2026 고혈압학회 분류 — 주의혈압·고혈압전단계·고혈압"},{"t":"01:43","label":"한 번 잰 혈압은 숫자 하나로 진단하지 않습니다"},{"t":"01:51","label":"공복혈당 — 정상 100 미만, 경계 100~125, 질환의심 126 이상"},{"t":"02:06","label":"당화혈색소 — 정상 5.7% 미만, 전단계 5.7~6.4%, 진단 기준 6.5% 이상"},{"t":"02:15","label":"다른 날 반복 검사, 두 가지 기준을 넘어야 진단"},{"t":"02:21","label":"질환의심이면 확진검사 — 다음 해 3월 31일까지, 공단 부담"},{"t":"02:34","label":"LDL 콜레스테롤 — 검진표 기준과 지질학회 기준"},{"t":"02:55","label":"LDL 목표치는 사람마다 다릅니다"},{"t":"03:12","label":"간수치 — AST·ALT·γ-GTP, 전날 술만으로도 올라갑니다"},{"t":"03:31","label":"결과표는 한 줄만 보지 않습니다"},{"t":"03:39","label":"설계사가 넘지 말아야 할 선 — 우리는 의사가 아닙니다"},{"t":"03:54","label":"대신 이렇게 말해 주세요 (두 문장)"},{"t":"04:12","label":"결과표 핑계로 상품 이야기 금지 — 금융소비자보호법상 부당권유"},{"t":"04:29","label":"인터뷰·익명 사연 안내 (dailysalesradio@gmail.com)"},{"t":"04:44","label":"오늘의 정리"},{"t":"05:06","label":"오늘의 질문 — 결과표를 보여 주며 \"이거 괜찮아요?\"라고 물으면"},{"t":"05:27","label":"클로징 · 인터뷰 안내 · 광고입니다"},{"t":"05:44","label":"다음 편 예고 — 수요일 부동산·자산관리 기초 뉴스"},{"t":"05:47","label":"엔드카드"}],"views":1,"parent":null},{"id":"IyuEnQQYNMM","kind":"long","title":"\"전세 살아도 내 집인데\"…2027년부터 종부세·양도세는 '거주'가 기준이 됩니다","corner":"세법","cornerFull":"세법 공부","date":"2026-12-22","duration":"7:26","durationSec":446,"dj":"하루","expert":"노을","guest":null,"summary":"공시가격 15억 원짜리 아파트를 한 채 가진 1세대 1주택자인데, 그 집에 살지 않고 다른 곳에 전세를 살고 있습니다. 2027년 이 고객은 종합부동산세를 내야 할까요? 답은 \"냅니다\"입니다. 납세의무 기준이 공시가격 합계 14억 원 초과로 바뀌고, 거주하지 않는 경우의 기본공제는 12억 원에 머물기 때문입니다. 같은 한 채라도 \"사는 집\"이냐 \"전세 놓은 집\"이냐가 공제 14억 원과 12억 원을 갈라놓습니다.","body":"공시가격 15억 원짜리 아파트를 한 채 가진 1세대 1주택자인데, 그 집에 살지 않고 다른 곳에 전세를 살고 있습니다. 2027년 이 고객은 종합부동산세를 내야 할까요? 답은 \"냅니다\"입니다. 납세의무 기준이 공시가격 합계 14억 원 초과로 바뀌고, 거주하지 않는 경우의 기본공제는 12억 원에 머물기 때문입니다. 같은 한 채라도 \"사는 집\"이냐 \"전세 놓은 집\"이냐가 공제 14억 원과 12억 원을 갈라놓습니다. 2026년 12월 2일 국회를 통과해 12월 22일 공포된 종합부동산세법·소득세법 개정 내용 가운데, 2027년부터 달라지는 종부세 기준과 세율, 양도소득세 기본공제·다주택 중과 한시 완화, 2028년 장기거주 소득공제 전환까지 설계사가 고객 상담에서 짚어 줄 핵심만 정리했습니다.","keywords":["종합부동산세","양도소득세","세법","기본공제"],"points":["종합부동산세는 1세대 1주택자의 실제 거주 여부가 기본공제 14억 원과 12억 원을 가르므로, 고객의 거주 현황을 먼저 확인합니다. (부부 공동명의 1주택자는 거주 시 각 9억 원, 비거주 시 각 6억 원)","양도소득세는 적용 연도마다 달라지므로 양도 시점을 기준으로 중과세율과 장기거주 소득공제를 함께 비교해 안내합니다. (2027년 양도분부터 10년 이상 거주·양도가액 30억 원 이하 1세대 1주택은 기본공제 연 2,500만 원, 특수관계인 양도는 제외)","시행령에서 정할 사항이 남아 있으므로 법률과 시행령 원문을 확인한 뒤 안내하고, 2027년 이전에 성립하는 납세분에는 종전 규정이 적용된다고 말씀해 주십시오."],"sources":["1. 종합부동산세는 1세대 1주택자의 실제 거주 여부가 기본공제 14억 원과 12억 원을 가르므로, 고객의 거주 현황을 먼저 확인합니다. (부부 공동명의 1주택자는 거주 시 각 9억 원, 비거주 시 각 6억 원)","2. 양도소득세는 적용 연도마다 달라지므로 양도 시점을 기준으로 중과세율과 장기거주 소득공제를 함께 비교해 안내합니다. (2027년 양도분부터 10년 이상 거주·양도가액 30억 원 이하 1세대 1주택은 기본공제 연 2,500만 원, 특수관계인 양도는 제외)","3. 시행령에서 정할 사항이 남아 있으므로 법률과 시행령 원문을 확인한 뒤 안내하고, 2027년 이전에 성립하는 납세분에는 종전 규정이 적용된다고 말씀해 주십시오."],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅 — 2027년 1월 1일, 1세대 1주택 종부세 기준 14억 원"},{"t":"00:18","label":"오프닝 · 디제이 하루 인사 · 전문가 노을 소개"},{"t":"00:32","label":"전문가 노을 자기소개"},{"t":"00:43","label":"종합부동산세 — 과세대상 기준과 기본공제"},{"t":"01:28","label":"현실 케이스 — 비거주 1주택 15억"},{"t":"01:45","label":"기본공제·공정시장가액비율·세액공제"},{"t":"02:26","label":"종합부동산세 세율"},{"t":"03:06","label":"양도소득세 — 기본공제·다주택 중과 완화"},{"t":"04:10","label":"장기보유특별공제 → 장기거주 소득공제"},{"t":"05:08","label":"시행령과 적용 시점"},{"t":"05:43","label":"참여·사연 안내"},{"t":"06:06","label":"오늘 당장 챙길 3가지"},{"t":"06:46","label":"다음 화 예고 · 클로징"}],"views":8,"parent":null},{"id":"tw55fC9X7JM","kind":"long","title":"고객이 \"너무 비쌉니다\"라고 할 때, 1937년의 거장은 가격표를 덮었습니다","corner":"영업·관리","cornerFull":"영업·관리 로테이션","date":"2026-12-22","duration":"5:50","durationSec":350,"dj":"하루","expert":null,"guest":null,"summary":"고객이 서류를 덮고 \"너무 비쌉니다.\"라고 말할 때, 보통은 가격을 내려 보거나 설명을 더 붙입니다. 그런데 팔십구 해 전, 뉴욕의 세일즈 교사 엘머 휠러는 전혀 다른 곳을 봤습니다. 스테이크가 아니라, 철판 위에서 지글거리는 소리였습니다. \"스테이크를 팔지 말고, 지글거리는 소리를 팔아라.\" 그는 같은 책에서 보험을 두고 \"보험 설계사는 주당 가격이 아니라 보호를 판다\"고 썼습니다.","body":"고객이 서류를 덮고 \"너무 비쌉니다.\"라고 말할 때, 보통은 가격을 내려 보거나 설명을 더 붙입니다. 그런데 팔십구 해 전, 뉴욕의 세일즈 교사 엘머 휠러는 전혀 다른 곳을 봤습니다. 스테이크가 아니라, 철판 위에서 지글거리는 소리였습니다. \"스테이크를 팔지 말고, 지글거리는 소리를 팔아라.\" 그는 같은 책에서 보험을 두고 \"보험 설계사는 주당 가격이 아니라 보호를 판다\"고 썼습니다. 오늘은 다섯 명의 세일즈 거장을 한 사람씩 불러 그들의 한 문장을 꺼내 봅니다. 1907년 야구에서 잘렸다가 생명보험 영업에서 \"열정적으로 변하려면 먼저 열정적으로 행동하라\"는 문장을 남긴 프랭크 베트거, 15년간 차 13,001대를 판 조 지라드, \"다른 사람들이 원하는 것을 얻도록 충분히 도와주기만 한다면\"을 앞장에 적은 지그 지글러, 그리고 \"상품을 팔겠다는 생각이 아니라 그 사람의 문제를 풀어 주겠다는 생각으로 다가가라\"고 말한 브라이언 트레이시까지. 고객이 \"비쌉니다\"라고 말할 때, 가격표를 덮고 지글거리는 소리를 꺼내는 다섯 문장을 정리했습니다.","keywords":["가격 반론","세일즈 거장","엘머 휠러"],"points":["고객이 \"너무 비쌉니다\"라고 하면, 가격을 깎기 전에 한 박자 멈추고 이렇게 묻습니다. \"혹시 금액이 아깝다기보다, 이걸 들었을 때 뭐가 달라지는지가 안 보이셔서 그런가요?\"","\"비쌉니다\"라는 말을 들은 순간, 입을 열기 전에 어깨부터 펴고 목소리에 온도를 올립니다. 베트거처럼 — 억지로라도 행동하면 이내 진짜 열정이 느껴집니다.","오늘 계약이 안 되더라도 한 계단 먼저 올라갑니다. 다음 주에 안부 문자 하나를 보내는 식으로요."],"sources":["고객이 \"너무 비쌉니다\"라고 말했을 때, 여러분이 가장 먼저 하는 일은 무엇인가요? 번호 하나만 댓글로 남겨 주세요!","1 가격을 조금 낮춰 본다 2 혜택·보장을 더 설명한다 3 다른 상품으로 바꿔 본다 4 아무 말 없이 기다린다"],"timeline":[{"t":"00:01","label":"오프닝 — 서류를 덮고 \"너무 비쌉니다\""},{"t":"00:25","label":"디제이 하루 인사"},{"t":"00:29","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:41","label":"거장 ① 엘머 휠러 — \"스테이크를 팔지 말고, 지글거리는 소리를 팔아라\" (1937)"},{"t":"00:57","label":"휠러가 보험을 두고 쓴 문장 — \"보호를 판다\""},{"t":"01:15","label":"가격표 대신 꺼내는 질문"},{"t":"01:32","label":"거장 ② 프랭크 베트거 — 야구에서 잘리고, 보험 영업 십 개월 실패 (1947)"},{"t":"01:58","label":"델 카네기의 한마디 — \"지금 하시는 말에 관심이 있으신가요?\""},{"t":"02:17","label":"\"열정적으로 변하려면, 먼저 열정적으로 행동하라\""},{"t":"02:22","label":"고객이 \"비쌉니다\"라고 말할 때"},{"t":"02:36","label":"인터뷰·익명 사연 안내 (dailysalesradio@gmail.com)"},{"t":"02:51","label":"거장 ③ 조 지라드 — 1973년 1,425대 · 15년 13,001대"},{"t":"03:01","label":"\"성공으로 가는 엘리베이터는 고장 났다. 한 번에 한 계단씩\""},{"t":"03:12","label":"\"비싸다\"를 들은 날, 지라드는"},{"t":"03:28","label":"거장 ④ 지그 지글러 — 『See You at the Top』 앞장의 한 문장 (1975)"},{"t":"03:52","label":"\"너무 비쌉니다\" 앞의 지글러"},{"t":"04:02","label":"거장 ⑤ 브라이언 트레이시 — 『The Psychology of Selling』 (2004)"},{"t":"04:19","label":"다섯 문장, 한 상담에"},{"t":"04:44","label":"오늘 방송 정리"},{"t":"05:01","label":"오늘의 질문"},{"t":"05:19","label":"인터뷰 안내 · \"광고입니다\""},{"t":"05:30","label":"다음 편 예고 — 수요일 기존 고객 관리·소개 아이디어"},{"t":"05:39","label":"엔드카드"}],"views":8,"parent":null},{"id":"xZGb5fgaMiM","kind":"long","title":"가장 긴 밤, 해가 진 건 내 탓이 아니에요","corner":"저녁 위로","cornerFull":"저녁 위로·익명 사연","date":"2026-12-22","duration":"5:13","durationSec":313,"dj":"하루","expert":null,"guest":null,"summary":"오후 다섯 시 반, 마지막 고객의 문을 나섰는데 거리가 벌써 깜깜하셨죠. 오늘은 일 년 중 낮이 가장 짧은 날, 동지입니다. 해가 짧았다는 건 오늘의 하루가 짧았다는 말이 아니잖아요. 이번 저녁 위로에서는 마지막 상담을 마치고 차에 오른 저녁, 괜히 떠오르는 자책의 순간과 \"해가 진 것을 태양이 게을렀다고 탓하는 사람은 없다\"는 이야기를 전해 드립니다. 동지가 지나면 낮은 다시 길어지는 쪽으로 방향을 틉니다.","body":"오후 다섯 시 반, 마지막 고객의 문을 나섰는데 거리가 벌써 깜깜하셨죠. 오늘은 일 년 중 낮이 가장 짧은 날, 동지입니다. 해가 짧았다는 건 오늘의 하루가 짧았다는 말이 아니잖아요. 이번 저녁 위로에서는 마지막 상담을 마치고 차에 오른 저녁, 괜히 떠오르는 자책의 순간과 \"해가 진 것을 태양이 게을렀다고 탓하는 사람은 없다\"는 이야기를 전해 드립니다. 동지가 지나면 낮은 다시 길어지는 쪽으로 방향을 틉니다. \"가장 긴 밤은 끝이 아니라, 낮이 다시 길어지기 시작하는 밤이다.\" 가장 긴 밤인 오늘 저녁, 퇴근길에 함께 가져가실 한 문장과 세 가지를 들려드립니다.","keywords":["동지","퇴근길"],"points":[],"sources":[],"timeline":[{"t":"00:01","label":"오프닝 — 오후 다섯 시 반, 마지막 고객의 문을 나서며"},{"t":"00:07","label":"동지 — 일 년 중 낮이 가장 짧은 날"},{"t":"00:22","label":"DJ 하루 인사"},{"t":"00:26","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:38","label":"마지막 상담을 마치고 차에 올라 히터를 켜면"},{"t":"00:55","label":"삼십 분 기다린 상담, 십 분 만에 듣는 \"생각해 보겠다\""},{"t":"01:06","label":"그런 날 괜히 떠오르는 생각들"},{"t":"01:17","label":"오늘의 낮은 원래 이만큼 짧았다"},{"t":"01:36","label":"열두 월, 마음이 급해지는 달"},{"t":"01:53","label":"가장 긴 밤을 보내는 옛사람들 — 팥죽 한 솥"},{"t":"02:15","label":"작지만 좋은 소식 — 동지가 지나면 낮이 다시 길어진다"},{"t":"02:17","label":"한국천문연구원 자료 — 서울 낮 9시간 35분, 일 년 중 가장 짧음"},{"t":"02:41","label":"여러분은 오늘, 어두운 길을 돌아다니며 누군가의 걱정을 들어 주었습니다"},{"t":"02:52","label":"오늘 가져가실 한 문장"},{"t":"02:55","label":"\"가장 긴 밤은 끝이 아니라, 낮이 다시 길어지기 시작하는 밤이다\""},{"t":"03:08","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"03:40","label":"오늘 저녁, 퇴근길에 해 보실 것 세 가지"},{"t":"04:07","label":"오늘의 질문 — 추운 몸을 녹이는 한 가지는?"},{"t":"04:24","label":"인터뷰·익명 사연 안내 ②"},{"t":"04:34","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"04:39","label":"다음 편 예고 — 오늘 밤 9시 금감원 분쟁사례 이야기 Ep.02 · 내일 아침 7시 아침 영업 라디오"},{"t":"04:50","label":"엔드카드"}],"views":6,"parent":null},{"id":"tzmWvs2WQpc","kind":"long","title":"\"공소권 없음\"이라며 운전자보험 형사합의금을 거절한 보험사, 금감원 분조위가 뒤집은 이유","corner":"분쟁사례·판례","cornerFull":"분쟁사례·판례 공부","date":"2026-12-22","duration":"7:23","durationSec":443,"dj":"하루","expert":"노을","guest":null,"summary":"일반교통사고로 피해자에게 상해급수 1급이나 2급의 부상을 입히고 형사합의금을 냈는데, 보험사는 가해 차량이 종합보험에 가입돼 경찰이 \"공소권 없음\"으로 불송치했다며 지급을 거절했습니다. 금융분쟁조정위원회는 보험사가 형사합의금을 지급하라고 결정했습니다. 핵심은 두 가지입니다.","body":"일반교통사고로 피해자에게 상해급수 1급이나 2급의 부상을 입히고 형사합의금을 냈는데, 보험사는 가해 차량이 종합보험에 가입돼 경찰이 \"공소권 없음\"으로 불송치했다며 지급을 거절했습니다. 금융분쟁조정위원회는 보험사가 형사합의금을 지급하라고 결정했습니다. 핵심은 두 가지입니다. 운전자보험 교통사고처리지원금 특약의 상해급수 1~3급은 중상해 확정이나 검찰의 공소제기 여부와 무관한 독립적인 지급사유이고, 합의 당시 중상해로 이행될 가능성이 있었다면 형사합의가 필요한 사고에 해당한다는 것입니다. 2026년 5월 13일 금융분쟁조정위원회 의결 제2026-3호부터 제2026-5호까지, 세 건의 결정 내용과 현장에서 고객에게 짚어 줄 포인트를 정리했습니다.","keywords":["금감원 분조위","형사합의금","운전자보험","거절"],"points":["운전자보험 교통사고처리지원금 특약의 상해급수 1~3급은 공소제기나 중상해 확정 여부와 무관한 독립적인 지급사유라는 점을 기억합니다.","고객이 일반교통사고로 형사합의를 했다면 공소권 없음 처분만을 이유로 포기하지 말고, 형사합의서·합의금 지급 증빙·상해급수 확인 서류를 갖춰 청구하도록 안내합니다.","조정안을 받으면 제시받은 날부터 20일 안에 수락해야 조정이 성립한다는 점과, 거절 통지서에 적힌 거절 사유를 확인해 볼 점을 함께 말씀해 주십시오."],"sources":["1. 운전자보험 교통사고처리지원금 특약의 상해급수 1~3급은 공소제기나 중상해 확정 여부와 무관한 독립적인 지급사유라는 점을 기억합니다.","2. 고객이 일반교통사고로 형사합의를 했다면 공소권 없음 처분만을 이유로 포기하지 말고, 형사합의서·합의금 지급 증빙·상해급수 확인 서류를 갖춰 청구하도록 안내합니다.","3. 조정안을 받으면 제시받은 날부터 20일 안에 수락해야 조정이 성립한다는 점과, 거절 통지서에 적힌 거절 사유를 확인해 볼 점을 함께 말씀해 주십시오."],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅"},{"t":"00:18","label":"오프닝 · 디제이 하루 인사 · 전문가 노을 소개"},{"t":"00:34","label":"전문가 노을 자기소개"},{"t":"00:49","label":"교통사고처리지원금 특약이란"},{"t":"01:39","label":"현실 케이스 — 공소권 없음과 형사합의금"},{"t":"02:01","label":"분조위 제2026-3~5호 사실관계"},{"t":"02:47","label":"약관 문구 해석 — 상해급수 1~3급"},{"t":"03:00","label":"두 갈래 판단 — 독립 지급사유·중상해 이행 가능성"},{"t":"04:13","label":"실무 안내 포인트"},{"t":"05:02","label":"조정의 성립 — 금융소비자보호법 제39조"},{"t":"05:45","label":"참여·사연 안내"},{"t":"06:06","label":"오늘 당장 챙길 3가지"},{"t":"06:47","label":"다음 화 예고 · 클로징"}],"views":5,"parent":null},{"id":"RaAqAX-F-_U","kind":"long","title":"실손보험료 8~9% 인상 전망, 고객에게 '갈아타세요' 말하기 전에 확인할 것","corner":"아침 브리핑","cornerFull":"아침 영업 라디오","date":"2026-12-21","duration":"5:06","durationSec":306,"dj":"여름","expert":null,"guest":null,"summary":"오늘 아침, 고객이 가장 먼저 물어볼 소식부터 갑니다. 각 보험사가 2027년도 실손보험료 희망 인상률을 보험개발원에 제출했습니다. 보험개발원 검증과 금융당국 협의를 거쳐 생명·손해보험협회가 이르면 이번 주 안에 발표할 예정이고, 언론 보도 기준 전 세대 평균 8~9% 인상 전망입니다.","body":"오늘 아침, 고객이 가장 먼저 물어볼 소식부터 갑니다. 각 보험사가 2027년도 실손보험료 희망 인상률을 보험개발원에 제출했습니다. 보험개발원 검증과 금융당국 협의를 거쳐 생명·손해보험협회가 이르면 이번 주 안에 발표할 예정이고, 언론 보도 기준 전 세대 평균 8~9% 인상 전망입니다. 실손보험은 2021~2025년 5년간 해마다 1조 6천억~2조 8천억 원의 적자를 냈고, 도수치료 관리급여로 7~8월 진료비가 1년 전보다 69.2% 줄었는데도 인상 기조는 이어지고 있습니다. 자동차보험료는 대형 손보사 4곳의 1~10월 누적 손해율 84.3%(합산비율 100.8%)와 9월 시행한 8주 룰을 두고 내년 동결 가능성 관측도 나옵니다. 현장에서는 고객에게 '갈아타세요'라고 말하기 전에, 몇 세대 상품인지 묻고 증권부터 같이 확인해야 합니다. '갈아타세요'라고 말하면 금융소비자보호법상 부당권유나 보험업법상 부당승환 문제로 이어질 수 있습니다(금융소비자보호법 제21조·제22조, 보험업법 제97조, 금감원 소비자경보 2026-14호). 오늘부터는 통합 부채증명서 발급과 고인 명의 자동납부 내역 일괄 조회가 시작되고, 내일부터는 동물병원 진료비 표준영수증 시범사업이 시작됩니다. 22일에는 2027년 경제정책방향, 23일에는 금융안정보고서가 발표됩니다.","keywords":["실손보험료","도수치료","자동차보험료","손해율"],"points":["실손보험료: 2027년도 전 세대 평균 8~9% 인상 전망(보도 기준) — 각 보험사가 희망 인상률을 보험개발원에 제출, 보험개발원 검증과 금융당국 협의를 거쳐 생명·손해보험협회가 이르면 이번 주 안에 발표할 예정입니다. 실손보험은 2021~2025년 해마다 1조 6천억~2조 8천억 원 적자(손해보험업계 집계)였습니다.","자동차보험료: 대형 손보사 4곳 1~10월 누적 손해율 84.3%, 사업비율 추정치 16.5%를 더한 합산비율은 100.8%. 9월 시행한 8주 룰 등으로 내년 동결 가능성 관측도 나옵니다.","현장에서는 '갈아타세요'라는 말을 조심하셔야 합니다. 금융소비자보호법상 부당권유나 보험업법상 부당승환 문제로 이어질 수 있습니다(금융소비자보호법 제21조·제22조, 보험업법 제97조, 금감원 소비자경보 2026-14호). 고객 실손이 몇 세대 상품인지 먼저 묻고, 증권부터 같이 확인해 봅시다."],"sources":["실손보험료 8~9% 인상 전망·희망 인상률 제출·발표 절차: 보험업권·금융당국 취재 보도 정리 (연합뉴스·동아일보 2026-12-20)","실손보험 5년 적자 1조 6천억~2조 8천억 원: 손해보험업계 집계(2021~2025년) · 연합뉴스 2026-12-20","도수치료 진료비 69.2% 감소: 김윤 의원실·심평원·금감원 자료(동아일보 2026-12-16) · 7~8월 급여 청구 기준","자동차보험료 손해율 84.3%·합산비율 100.8%: 대형 손보사 4곳(삼성화재·현대해상·DB·KB) 1~10월 누적 · 손해보험업계 집계(머니투데이 2026-11-25·연합뉴스 2026-12-20)","8주 룰·동결 가능성 관측: 동아일보 2026-12-21 보도 · 2026년 9월 시행","부당권유·부당승환: 금융소비자보호법 제21조·제22조 · 보험업법 제97조 · 금감원 소비자경보 2026-14호","통합 부채증명서·고인 명의 자동납부 조회: 주관 기관(금융위원회·법원행정처·한국신용정보원·신용회복위원회) 발표 자료 정리 · 2026-12-21 시행","동물병원 진료비 표준영수증: 정부 발표 자료 정리 · 2026-12-22~2027-02-20 시범사업","이번 주 일정·수출: 국내 주요 발표 일정 정리 · 2026-12-21"],"timeline":[{"t":"00:00","label":"오프닝 — 실손보험료, 내년에 또 오릅니다"},{"t":"00:19","label":"금소법 고지 — 보험설계사 업무 정보 라디오"},{"t":"00:31","label":"실손보험료 8~9% 인상 전망(보도) — 보험개발원 검증·협회 발표 절차"},{"t":"00:48","label":"배경 — 실손보험 5년 적자"},{"t":"00:57","label":"도수치료 관리급여 — 7~8월 진료비 69.2% 감소"},{"t":"01:06","label":"자동차보험료 — 손해율 84.3%·합산비율 100.8%, 8주 룰"},{"t":"01:39","label":"현장 감각 — '갈아타세요' 말하기 전에 확인할 것"},{"t":"02:09","label":"참여·사연 안내"},{"t":"02:22","label":"오늘부터 — 통합 부채증명서 (무료 조회·법원 제출용 5,000원)"},{"t":"02:40","label":"오늘부터 — 고인 명의 자동납부 내역 일괄 조회"},{"t":"02:51","label":"내일부터 — 동물병원 진료비 표준영수증 시범사업"},{"t":"03:13","label":"이번 주 일정 — 경제정책방향·금융안정보고서·수출"},{"t":"03:35","label":"오늘의 3줄 요약"},{"t":"04:03","label":"오늘 고객에게 할 말은 단 하나"},{"t":"04:10","label":"오늘의 질문 — 1초 답변 질문"},{"t":"04:27","label":"클로징 — 인터뷰·사연 안내·MyFC·광고"}],"views":2,"parent":null},{"id":"fFG4nCPCrPs","kind":"short","title":"실손보험료 8~9% 인상, 고객에게 '갈아타세요' 말하기 전에 #Shorts","corner":"쇼츠","cornerFull":"아침 영업 라디오","date":"2026-12-21","duration":null,"durationSec":null,"dj":"여름","expert":null,"guest":null,"summary":"실손보험료 8~9% 인상이 유력한 이번 주, 고객이 \"내 보험 얼마나 오르는 거예요?\" 하고 물으면 우리는 쉽게 \"내 보험은 괜찮아요\" 또는 \"다른 걸로 갈아타세요\"라고 답하게 됩니다. 그런데 '갈아타세요'라는 말은 상품 비교·추천으로 이어질 수 있습니다. 대신 이렇게 물어보세요. \"고객님, 지금 실손보험이 몇 세대 상품인지 알고 계세요?\" 세대별로 보장 구조도, 갱신 방식도, 자기부담금도 다릅니다.","body":"실손보험료 8~9% 인상이 유력한 이번 주, 고객이 \"내 보험 얼마나 오르는 거예요?\" 하고 물으면 우리는 쉽게 \"내 보험은 괜찮아요\" 또는 \"다른 걸로 갈아타세요\"라고 답하게 됩니다. 그런데 '갈아타세요'라는 말은 상품 비교·추천으로 이어질 수 있습니다. 대신 이렇게 물어보세요. \"고객님, 지금 실손보험이 몇 세대 상품인지 알고 계세요?\" 세대별로 보장 구조도, 갱신 방식도, 자기부담금도 다릅니다.","keywords":["실손보험료","금소법"],"points":[],"sources":[],"timeline":[],"views":200,"parent":"RaAqAX-F-_U"},{"id":"bZlkqiVD5VU","kind":"long","title":"어머니 백내장 수술 앞두고 '다초점 렌즈' 가격이 병원마다 다른 이유","corner":"수술·치료법","cornerFull":"수술·치료법 공부","date":"2026-12-21","duration":"7:35","durationSec":455,"dj":"여름","expert":"가을","guest":null,"summary":"같은 백내장 수술이라도 7개 질병군 포괄수가로 묶여 일반 환자 기준 입원 본인부담률 20%가 적용되지만, 다초점·연속초점 같은 조절성 인공수정체를 넣으면 그 렌즈 재료비는 비급여로 전액 본인이 부담합니다. 병원마다 고지한 금액도 다릅니다.","body":"같은 백내장 수술이라도 7개 질병군 포괄수가로 묶여 일반 환자 기준 입원 본인부담률 20%가 적용되지만, 다초점·연속초점 같은 조절성 인공수정체를 넣으면 그 렌즈 재료비는 비급여로 전액 본인이 부담합니다. 병원마다 고지한 금액도 다릅니다. \"어머니 수술을 앞두고 병원마다 다초점 렌즈 가격이 다르다면 어디서 확인하나요?\"라는 현장 질문에서 출발해, 단초점(급여)과 조절성(비급여)의 갈림길, 2026년 1월 1일 시행 인공수정체 제외금액표와 소아 피기백, 2027년 1월 예정인 포괄수가 전면 개편, 수술 후 심평원 진료비 확인 서비스(5년 이내)까지 정리했습니다.","keywords":["다초점 렌즈","백내장","급여·비급여"],"points":["백내장 수술 상담에서는 단초점 인공수정체는 급여, 조절성 인공수정체는 비급여라는 구분을 먼저 설명해 주십시오. 다초점 렌즈를 골라도 수술·마취 같은 기본 진료까지 전부 비급여가 되는 것은 아닙니다.","수술 전에 심평원 비급여 진료비용 검색(건강이음 앱)과 병원 고지 금액을 확인하고, 진료 전 설명을 받았는지 확인해 주십시오. 의료법 제45조·제45조의2에 따라 의료기관은 고지 금액을 넘겨 받을 수 없습니다.","수술 후에는 최종 진료비 계산서와 세부내역서를 대조하고, 의문이 있으면 5년 이내에 심평원 진료비 확인 서비스(1644-2000)를 신청하라고 안내해 주십시오."],"sources":[],"timeline":[{"t":"00:00","label":"오프닝 — 백내장 수술 20% 부담, 다초점 렌즈는 비급여"},{"t":"00:18","label":"오프닝 — 전문가 가을 소개"},{"t":"00:48","label":"백내장 수술이란"},{"t":"01:25","label":"7개 질병군 포괄수가제"},{"t":"02:08","label":"포괄수가제 적용 — 당일 귀가도 입원 기준 20%"},{"t":"02:34","label":"급여와 비급여 — 단초점과 조절성 인공수정체"},{"t":"03:01","label":"다초점 렌즈 — 수술비 전체가 비급여인가요"},{"t":"03:25","label":"현실 케이스 — 어머니 수술, 병원마다 다른 다초점 렌즈 가격"},{"t":"03:59","label":"2026년 1월 1일 시행 — 인공수정체 제외금액·소아 피기백"},{"t":"04:54","label":"2027년 1월 예정 — 포괄수가 전면 개편"},{"t":"05:39","label":"수술 후 진료비 확인 서비스"},{"t":"06:10","label":"참여·사연 안내"},{"t":"06:33","label":"오늘 당장 챙길 3가지"},{"t":"07:08","label":"다음 화 예고 · 클로징"}],"views":null,"parent":null},{"id":"OLk-ZOCQJAI","kind":"short","title":"겨울 드라이브, 출발 전 꼭 확인할 세 가지 #Shorts | DJ 봄의 주말 매거진","corner":"쇼츠","cornerFull":"DJ 봄의 주말 매거진","date":"2026-12-21","duration":null,"durationSec":null,"dj":"봄","expert":null,"guest":null,"summary":"겨울 드라이브는 준비가 반입니다. 첫째 타이어 공기압과 겨울용 워셔액, 둘째 다리 위·터널 입출구·그늘진 커브길의 블랙아이스, 셋째 따뜻한 물 한 병과 담요입니다. 장거리 운전 전에는 커피보다 십 분 먼저 출발해 중간에 쉬어 가세요.","body":"겨울 드라이브는 준비가 반입니다. 첫째 타이어 공기압과 겨울용 워셔액, 둘째 다리 위·터널 입출구·그늘진 커브길의 블랙아이스, 셋째 따뜻한 물 한 병과 담요입니다. 장거리 운전 전에는 커피보다 십 분 먼저 출발해 중간에 쉬어 가세요.","keywords":["겨울 드라이브","주말매거진","블랙아이스","겨울나들이","워셔액"],"points":[],"sources":[],"timeline":[],"views":21,"parent":"zj_X15o9JME"},{"id":"3bk2EYaoRvA","kind":"long","title":"고객이 '이미 아는 설계사 있어요'라고 말할 때, 끊기지 않는 첫 마디","corner":"실전·지식","cornerFull":"실전·지식 로테이션","date":"2026-12-21","duration":"5:46","durationSec":346,"dj":"여름","expert":null,"guest":null,"summary":"신규 고객에게 전화를 걸었더니, 저쪽에서 \"아, 이미 아는 설계사가 있는데요\"라고 합니다. 이 순간 더 그럴듯한 말을 찾느라 애쓰면 전화가 끊깁니다. \"이미 아는 설계사가 있어요\", \"지금은 바빠서요\", \"보험료가 너무 비싸요\" — 현장에서 가장 자주 듣는 세 가지 거절을, 방어·설득 대신 공감과 질문으로 이어 가는 실전 화법을 정리했습니다.","body":"신규 고객에게 전화를 걸었더니, 저쪽에서 \"아, 이미 아는 설계사가 있는데요\"라고 합니다. 이 순간 더 그럴듯한 말을 찾느라 애쓰면 전화가 끊깁니다. \"이미 아는 설계사가 있어요\", \"지금은 바빠서요\", \"보험료가 너무 비싸요\" — 현장에서 가장 자주 듣는 세 가지 거절을, 방어·설득 대신 공감과 질문으로 이어 가는 실전 화법을 정리했습니다.","keywords":["거절","실전 화법"],"points":["'이미 아는 설계사가 있어요'는 거절이 아니라 부탁입니다. \"아, 다행입니다\"로 문을 열고, 판매가 아니라 확인하러 왔다는 신호를 먼저 보냅니다.","'지금은 바빠서요'는 시간표입니다. 예/아니오 대신 \"화요일 오전 10시, 아니면 목요일 오후\"처럼 두 날짜를 골라 다음 약속을 받습니다.","'보험료가 너무 비싸요'는 반박하지 말고, 총액인지 이 보장 하나인지 부담의 위치부터 묻습니다. 다른 상품을 권하며 '갈아타세요'라고 말하면 금융소비자보호법상 부당권유나 보험업법상 부당승환 문제로 이어질 수 있습니다."],"sources":[],"timeline":[{"t":"00:01","label":"오프닝 — \"아, 이미 아는 설계사가 있는데요\""},{"t":"00:26","label":"DJ 여름 인사"},{"t":"00:30","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:40","label":"'이미 아는 설계사 있어요' → 거절이 아니라 부탁입니다"},{"t":"01:08","label":"첫 마디는 \"아, 다행입니다\""},{"t":"01:15","label":"이어 가는 질문 — 증권에 특약 이름이 몇 개 적혀 있는지"},{"t":"01:36","label":"'지금은 바빠서요' → 거절이 아니라 시간표입니다"},{"t":"01:58","label":"예/아니오 대신 두 날짜 중 고르게 하기"},{"t":"02:26","label":"'보험료가 너무 비싸요' → 반박 대신 부담의 위치 확인"},{"t":"03:06","label":"꼭 짚고 갈 것 — 부당권유·부당승환 문제로 이어질 수 있습니다"},{"t":"03:23","label":"인터뷰·익명 사연 안내 (dailysalesradio@gmail.com)"},{"t":"03:37","label":"공감 다음엔 질문 하나"},{"t":"04:14","label":"통화 후 한 줄 기록"},{"t":"04:29","label":"오늘 방송 세 줄 요약"},{"t":"04:49","label":"오늘의 질문 — 가장 많이 쓰는 첫 마디는?"},{"t":"05:10","label":"클로징 · 인터뷰 안내 · 광고입니다"},{"t":"05:26","label":"다음 편 예고 — \"콜레스테롤이 높대요\"라고 할 때"},{"t":"05:34","label":"엔드카드"}],"views":7,"parent":null},{"id":"hhoxO2p3PGY","kind":"long","title":"부모님 부양가족 공제 '300만 원', 올해 연말정산 상담에서 그대로 말하면 안 되는 이유","corner":"세법","cornerFull":"세법 공부","date":"2026-12-21","duration":"7:22","durationSec":442,"dj":"하루","expert":"노을","guest":null,"summary":"국세청이 12월 16일 연말정산 맞춤형 안내를 근로자 82만 7천 명에게 보냈습니다. 2026년 귀속 연말정산에서는 주말부부 월세 각자 공제, 자녀 1인당 월 20만 원 보육수당 비과세, 예능·체육 교육비와 대학생 등록금 교육비 공제 확대, 자녀 수에 따른 신용카드 소득공제 한도, 고향사랑기부금 공제율 인상이 달라집니다.","body":"국세청이 12월 16일 연말정산 맞춤형 안내를 근로자 82만 7천 명에게 보냈습니다. 2026년 귀속 연말정산에서는 주말부부 월세 각자 공제, 자녀 1인당 월 20만 원 보육수당 비과세, 예능·체육 교육비와 대학생 등록금 교육비 공제 확대, 자녀 수에 따른 신용카드 소득공제 한도, 고향사랑기부금 공제율 인상이 달라집니다. 반면 부양가족 기본공제 완화(소득금액 300만 원·총급여 750만 원)는 2027년 귀속분부터라, 올해 상담에서 미리 적용하면 틀립니다. 달라진 혜택과 자주 하는 실수, 2027년 1월 간소화 서비스 일정까지 정리했습니다.","keywords":["연말정산","부양가족 공제","기본공제"],"points":["2026년 귀속 연말정산 상담에서는 부양가족 소득요건 100만 원·총급여 500만 원의 종전 기준을 적용하고, 완화(300만 원·750만 원)는 2027년 귀속분부터라고 안내합니다.","고객의 월세·보육수당·교육비·신용카드 내역을 올해 귀속부터 달라진 항목별로 점검하고, 간소화 서비스 개통일(2027.1.15)과 일괄자료 동의 일정(1.19)을 알려 줍니다.","부양가족 중복 공제, 실손의료보험금·본인부담금 상한 초과 환급금 차감, 기준시가 6억 원 초과 주택 이자상환액 제외를 확인합니다."],"sources":["국세청 보도자료(2026.12.16.) 「연말정산 꼼꼼하게 챙겨서 혜택으로 돌려받으세요」·「2026년 귀속 연말정산 종합 안내」","대한민국 정책브리핑(2026.12.18.) 「2026년 달라진 연말정산 혜택 확인하셨나요?」","국회예산정책처 「NABO Focus」 제187호·기획재정부 보도자료(2026.11.30.) — 부양가족 기본공제 완화는 2027년 귀속분부터"],"timeline":[{"t":"00:00","label":"오프닝 · 숫자 훅 — 82만 7천 명"},{"t":"00:13","label":"오프닝 · 디제이 하루 인사 · 전문가 노을 소개"},{"t":"00:27","label":"전문가 노을 자기소개"},{"t":"00:46","label":"국세청 맞춤형 안내 — 82.7만 명·9개 항목"},{"t":"01:23","label":"2026년 귀속 달라진 혜택 ① 주말부부 월세 각자 공제"},{"t":"02:03","label":"현실 케이스 — 월세 공제 요건"},{"t":"02:34","label":"달라진 혜택 ② 보육수당"},{"t":"02:55","label":"달라진 혜택 ③ 교육비"},{"t":"03:19","label":"달라진 혜택 ④ 신용카드 소득공제"},{"t":"03:48","label":"달라진 혜택 ⑤ 고향사랑기부금"},{"t":"04:01","label":"현실 케이스 — 부양가족 기본공제는 종전 기준"},{"t":"04:44","label":"자주 하는 실수 — 중복 공제·실손 차감"},{"t":"05:12","label":"일정 — 간소화 서비스 2027.1.15 개통"},{"t":"05:46","label":"참여·사연 안내"},{"t":"06:09","label":"오늘 당장 챙길 3가지"},{"t":"06:51","label":"다음 화 예고 · 클로징"}],"views":1,"parent":null},{"id":"X_mohYQF3SY","kind":"long","title":"상담 50분 설명하고 '생각해볼게요'를 들었다면, 그 질문이 달랐습니다","corner":"영업·관리","cornerFull":"영업·관리 로테이션","date":"2026-12-21","duration":"5:44","durationSec":344,"dj":"하루","expert":null,"guest":null,"summary":"상담을 오십 분 했는데 고객이 \"한 번 더 생각해볼게요.\" 한 마디만 남기고 나갑니다. 그런데 같은 고객에게 어떤 설계사는 십 분 만에 다음 약속을 받아냅니다. 차이는 설명이 아니라 질문이었습니다. 닐 래컴의 『SPIN Selling』은 허스웨이트가 십이 년 동안 스물세 나라에서 만 명이 넘는 영업사원의 실제 통화 삼만 오천 건을 듣고 분석한 결과를 담았습니다.","body":"상담을 오십 분 했는데 고객이 \"한 번 더 생각해볼게요.\" 한 마디만 남기고 나갑니다. 그런데 같은 고객에게 어떤 설계사는 십 분 만에 다음 약속을 받아냅니다. 차이는 설명이 아니라 질문이었습니다. 닐 래컴의 『SPIN Selling』은 허스웨이트가 십이 년 동안 스물세 나라에서 만 명이 넘는 영업사원의 실제 통화 삼만 오천 건을 듣고 분석한 결과를 담았습니다. 상황 질문은 많이 할수록 성과와 부정적이고, 문제 질문만으로는 \"그렇긴 하죠\"에서 멈춥니다. 핵심은 문제가 다른 곳에 미치는 영향을 묻는 파급 질문, 고객이 해결의 가치를 자기 입으로 말하게 하는 해결 가치 질문입니다. 큰 거래일수록 기능 설명과 마감 화법이 오히려 역효과를 낸다는 연구 결과까지, 오늘 오후 다섯 시 영업 서재에서 정리했습니다.","keywords":["SPIN Selling","실전 화법"],"points":["다음 상담에서 내 설명이 3분을 넘기면 일단 멈추고, 고객에게 질문을 하나 던집니다.","\"그래서요\"에서 끝내지 말고, \"그게 3년 뒤에는 어떻게 될까요?\"로 한 번 더 이어 붙입니다.","상담이 끝나면 고객이 가장 길게 말한 대답 한 줄을 적어 둡니다. 그 한 줄이 다음 상담의 첫 질문입니다."],"sources":["Neil Rackham, 『SPIN Selling』 (McGraw-Hill, 1988) — Huthwaite International의 1974~1986년 연구(23개국, 10,000명 영업사원, 실제 통화 35,000건, 116개 행동 분석)에 기반.","Huthwaite International, 「The science behind SPIN® Selling」 (백서) — 상황 질문과 성과의 부정적 관계, 암시적 욕구와 명시적 욕구, 큰 거래에서의 마감 화법·기능 설명의 역효과.","Neil Rackham 2012 업데이트(정리: Inflexion Point, 2016.6.16, \"Neil Rackham reveals the changing face of selling\") — 상위 성과자는 파급 질문을 평균의 약 4배."],"timeline":[{"t":"00:01","label":"오프닝 — \"한 번 더 생각해볼게요\"로 끝난 상담"},{"t":"00:17","label":"오늘의 책 — 닐 래컴, 『SPIN Selling』"},{"t":"00:37","label":"DJ 하루 인사"},{"t":"00:42","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:53","label":"연구 규모 — 12년·23개국·35,000건 통화"},{"t":"01:16","label":"질문의 종류 — 개방형·폐쇄형 구분은 성과와 무관"},{"t":"01:26","label":"상황 질문 — 많이 할수록 성과와 부정적 관계"},{"t":"01:42","label":"문제 질문 — \"그렇긴 하죠\"에서 멈춥니다"},{"t":"02:05","label":"파급 질문 — \"그 걱정이 3년 이어지면?\""},{"t":"02:43","label":"해결 가치 질문 — 고객이 입으로 말하는 명시적 욕구"},{"t":"03:11","label":"큰 거래에서 조심할 것 — 기능 설명·마감 화법의 역효과"},{"t":"03:44","label":"인터뷰·익명 사연 안내 (dailysalesradio@gmail.com)"},{"t":"04:01","label":"보험 상담에 옮기면 — \"그 걱정이 10년 뒤에는?\""},{"t":"04:26","label":"오늘 방송 세 가지"},{"t":"04:53","label":"오늘의 질문 — \"생각해볼게요\"로 끝났을 때"},{"t":"05:12","label":"인터뷰 안내 · \"광고입니다\""},{"t":"05:24","label":"다음 편 예고 — 세일즈 거장들의 한 문장"},{"t":"05:34","label":"엔드카드"}],"views":2,"parent":null},{"id":"BmEq9RQPeP8","kind":"long","title":"\"지금은 어렵겠어요\" 그 말을 안고 차에 오른 당신에게","corner":"저녁 위로","cornerFull":"저녁 위로·익명 사연","date":"2026-12-21","duration":"5:22","durationSec":322,"dj":"하루","expert":null,"guest":null,"summary":"마지막 고객이 \"지금은 어렵겠어요.\" 하고 문을 닫고 난 뒤, 차에 올라타 시동도 걸지 못한 채 핸들만 잡고 계신 적 있으세요. 오늘은 월요일이었습니다. 주말 동안 조금은 풀어 두었던 마음이 다시 업무 시간에 부딪힌 하루. 이번 저녁 위로에서는 거절을 안고 돌아오는 차 안에서의 자책, 그리고 가족에게도 말 못 하는 영업인의 밤을 함께 들여다봅니다. 접수된 사연은 아직 없지만, 오늘 이 이야기가 누군가의 사연일 수 있으니까요.","body":"마지막 고객이 \"지금은 어렵겠어요.\" 하고 문을 닫고 난 뒤, 차에 올라타 시동도 걸지 못한 채 핸들만 잡고 계신 적 있으세요. 오늘은 월요일이었습니다. 주말 동안 조금은 풀어 두었던 마음이 다시 업무 시간에 부딪힌 하루. 이번 저녁 위로에서는 거절을 안고 돌아오는 차 안에서의 자책, 그리고 가족에게도 말 못 하는 영업인의 밤을 함께 들여다봅니다. 접수된 사연은 아직 없지만, 오늘 이 이야기가 누군가의 사연일 수 있으니까요. \"거절은 나에 대한 채점표가 아니라, 그날의 사정표다.\" 오늘 퇴근길에 가져가실 한 문장과 마음 정리 세 가지를 함께 전해 드립니다.","keywords":["거절","퇴근길"],"points":[],"sources":[],"timeline":[{"t":"00:01","label":"오프닝 — 시동을 걸지 못한 차 안"},{"t":"00:15","label":"오늘은 월요일이었습니다"},{"t":"00:22","label":"DJ 하루 인사"},{"t":"00:27","label":"이 방송은 보험설계사 업무 정보 라디오입니다"},{"t":"00:38","label":"문이 닫히는 순간, 머릿속 대화가 다시 시작됩니다"},{"t":"00:46","label":"머릿속 재생 목록 — \"아까 그 말은 너무 길었나\""},{"t":"01:06","label":"\"지금은 어렵겠어요\"는 판결이 아니었을 수 있어요"},{"t":"01:30","label":"나에게까지 혼을 내지는 말아 주세요"},{"t":"01:38","label":"집 앞, 주차장 차 안의 몇 분"},{"t":"02:06","label":"가족에게 꺼내는 한마디 — \"오늘은 좀 힘들었어\""},{"t":"02:36","label":"월요일의 무게 — 일정이 비어도, 꽉 차도"},{"t":"03:12","label":"인터뷰·익명 사연 안내 ① (dailysalesradio@gmail.com)"},{"t":"03:43","label":"오늘 가져갈 한 문장 — \"거절은 채점표가 아니라, 그날의 사정표\""},{"t":"04:01","label":"오늘 퇴근길 세 가지"},{"t":"04:17","label":"오늘의 질문 — 퇴근길에 가장 먼저 하고 싶은 일"},{"t":"04:37","label":"인터뷰·익명 사연 안내 ②"},{"t":"04:47","label":"오늘 방송은 마이에프씨와 함께했습니다 · \"광고입니다\""},{"t":"04:53","label":"다음 편 예고 — 내일 아침 7시 아침 영업 라디오"},{"t":"05:09","label":"엔드카드"}],"views":1,"parent":null},{"id":"zj_X15o9JME","kind":"long","title":"[DJ 봄의 주말 매거진 Ep.01] 주말 아침, 천천히 즐기는 세 가지 — 월든·리틀 포레스트, 겨울 산책·드라이브, 수면·스트레칭 (DJ 봄)","corner":"주말 매거진","cornerFull":"DJ 봄의 주말 매거진","date":"2026-12-20","duration":"10:51","durationSec":651,"dj":"봄","expert":null,"guest":null,"summary":"안녕하세요, 날마다 영업 라디오 「DJ 봄의 주말 매거진」 Ep.01입니다. 2026년 12월 20일 일요일 아침, 디제이 봄이 세 가지 이야기를 들고 왔습니다. 주말 한 잔 — 헨리 데이비드 소로의 『월든』, 임순례 감독의 영화 『리틀 포레스트』, 그리고 동지 이야기. 나들이·문화 — 겨울 산책, 안전한 겨울 드라이브, 실내 문화생활. 컨디션·건강 — 수면, 스트레칭, 겨울철 건조와 체온 관리입니다.","body":"안녕하세요, 날마다 영업 라디오 「DJ 봄의 주말 매거진」 Ep.01입니다. 2026년 12월 20일 일요일 아침, 디제이 봄이 세 가지 이야기를 들고 왔습니다. 주말 한 잔 — 헨리 데이비드 소로의 『월든』, 임순례 감독의 영화 『리틀 포레스트』, 그리고 동지 이야기. 나들이·문화 — 겨울 산책, 안전한 겨울 드라이브, 실내 문화생활. 컨디션·건강 — 수면, 스트레칭, 겨울철 건조와 체온 관리입니다.","keywords":["월든","리틀 포레스트","겨울 산책","수면","스트레칭","동지","겨울 드라이브"],"points":["주말 한 잔 — 『월든』의 \"삶은 단순해질수록 더 풍요로워진다\"는 메시지, 영화 『리틀 포레스트』의 따뜻한 한 끼, 동지의 뜻.","나들이·문화 — 오후 두 시에서 네 시 사이 겨울 산책, 출발 전 타이어 공기압·워셔액·블랙아이스 확인, 집콕 문화.","컨디션·건강 — 주말에도 기상 시간을 평일과 한 시간 안쪽으로, 아침 햇빛 십 분, 오 분 스트레칭, 환기와 수분 섭취."],"sources":[],"timeline":[{"t":"00:00","label":"오프닝 — 주말 아침 인사"},{"t":"00:39","label":"1부 · 주말 한 잔 — 책 『월든』"},{"t":"01:47","label":"영화 『리틀 포레스트』"},{"t":"02:36","label":"오늘의 한 잔 — 귤껍질차"},{"t":"03:05","label":"작은 교양 — 동지 이야기"},{"t":"03:39","label":"2부 · 나들이·문화 — 겨울 산책"},{"t":"04:26","label":"겨울 드라이브"},{"t":"05:15","label":"성에 제거·예열 안전 팁"},{"t":"05:44","label":"실내 문화생활·집콕"},{"t":"06:49","label":"참여·사연 안내"},{"t":"07:09","label":"3부 · 컨디션·건강"},{"t":"07:23","label":"첫째, 수면"},{"t":"08:11","label":"둘째, 스트레칭"},{"t":"08:47","label":"셋째, 겨울철 건조와 체온 관리"},{"t":"09:48","label":"클로징 · MyFC·문의 안내"}],"views":4,"parent":null},{"id":"JyWL6mrQ5jw","kind":"short","title":"한 해를 마무리하는 서랍 하나만 열어 보세요 | 월든 #Shorts | DJ 봄의 주말 매거진","corner":"쇼츠","cornerFull":"DJ 봄의 주말 매거진","date":"2026-12-20","duration":null,"durationSec":null,"dj":"봄","expert":null,"guest":null,"summary":"소로는 스물여덟 살에 숲으로 들어가 이 년 두 달을 홀로 지내며 『월든』을 남겼습니다. \"삶은 단순해질수록 더 풍요로워진다\"는 그의 말처럼, 이번 주말에는 서랍 하나만 열어 올해 나를 지치게 했던 것을 한 가지 내려놓아 보는 건 어떨까요.","body":"소로는 스물여덟 살에 숲으로 들어가 이 년 두 달을 홀로 지내며 『월든』을 남겼습니다. \"삶은 단순해질수록 더 풍요로워진다\"는 그의 말처럼, 이번 주말에는 서랍 하나만 열어 올해 나를 지치게 했던 것을 한 가지 내려놓아 보는 건 어떨까요.","keywords":["월든","주말매거진","소로","책추천","주말한잔"],"points":[],"sources":[],"timeline":[],"views":113,"parent":"zj_X15o9JME"},{"id":"I8jsfr8Xe_o","kind":"long","title":"[주말 특집 스페셜 Ep.01] 연말·연초 고객 상담 필수 체크 — 2026 개정 세법·분쟁 판례·고지의무 실전 총정리 (DJ 여름 × 가을)","corner":"주말 특집","cornerFull":"주말 특집 스페셜","date":"2026-12-20","duration":"12:19","durationSec":739,"dj":"여름","expert":"가을","guest":null,"summary":"안녕하세요, 날마다 영업 라디오 디제이 여름입니다. 토요일 「주말 특집 스페셜」 Ep.01입니다. 가을과 함께 연말·연초 고객 상담 자리에서 바로 쓰는 세 가지 — 2026년 개정 세법(장기보유특별공제·종합부동산세·보험모집인 원천징수), 2026년 귀속 연말정산, 고지의무 판례를 1차 자료 기준으로 정리했습니다.","body":"안녕하세요, 날마다 영업 라디오 디제이 여름입니다. 토요일 「주말 특집 스페셜」 Ep.01입니다. 가을과 함께 연말·연초 고객 상담 자리에서 바로 쓰는 세 가지 — 2026년 개정 세법(장기보유특별공제·종합부동산세·보험모집인 원천징수), 2026년 귀속 연말정산, 고지의무 판례를 1차 자료 기준으로 정리했습니다.","keywords":["고지의무","세법","판례","종합부동산세","장기보유특별공제","연말정산","원천징수","보험모집인"],"points":["부동산 상담에서는 2027년 유예와 2028·2029년 거주 기준을 구분해 설명하고, 공포 전이며 시행령이 남았다는 단서를 붙입니다.","2026년 귀속 연말정산 상담에서는 부양가족 소득요건 100만 원·500만 원의 종전 기준을 적용하고, 완화(300만 원·750만 원)는 2027년 귀속분부터라고 안내합니다.","고객이 병력이나 직업 변경을 말로 알려 오면 그 자리에서 청약서·건강확인서에 기록하고 접수 기록을 남깁니다."],"sources":["국회예산정책처 「NABO Focus」 제187호(2026.12.8.)","기획재정부 보도자료(2026.11.30.)·보도참고자료(2026.12.3.)","국회 의안정보시스템 소득세법 대안 2223414, 조세특례제한법 대안 2223419","국세청 2026.12.16. 보도자료 및 「연말정산 종합 안내」(2026년 귀속 달라지는 혜택)","대법원 2006. 6. 30. 선고 2006다19672 판결 / 2024. 11. 28. 선고 2022다238633 판결 / 상법 제646조의2"],"timeline":[{"t":"00:00","label":"오프닝 · 가을 소개"},{"t":"00:42","label":"2026 개정 세법 ① 장기보유특별공제 — 거주 중심 전환"},{"t":"02:11","label":"2026 개정 세법 ② 종합부동산세 — 실거주 1주택 14억"},{"t":"03:04","label":"현실 케이스 — \"내년에 팔아야 하나요?\""},{"t":"03:36","label":"설계사 본인 조항 — 원천징수 3% 유지·세액공제 3년 연장"},{"t":"04:49","label":"참여·사연 안내"},{"t":"05:18","label":"2026년 귀속 연말정산 — 달라진 혜택"},{"t":"07:42","label":"현실 케이스 — 부양가족 기본공제는 종전 기준"},{"t":"09:00","label":"고지의무 판례 — 설계사에게만 말한 병력"},{"t":"10:57","label":"오늘 당장 챙길 3가지"},{"t":"11:36","label":"다음 화 예고 · 클로징"}],"views":4,"parent":null},{"id":"aiubMstv0Us","kind":"long","title":"[Ep.01] 설계사에게만 말한 병력, 고지의무가 된 걸까 | 분쟁사례·판례 공부 (DJ 하루)","corner":"분쟁사례·판례","cornerFull":"분쟁사례·판례 공부","date":"2026-12-19","duration":"5:34","durationSec":334,"dj":"하루","expert":"노을","guest":null,"summary":"안녕하세요, 날마다 영업 라디오 디제이 하루입니다. 평일 밤 9시 「분쟁사례·판례 공부」 Ep.01입니다. '설계사에게만 말한 병력'이 고지의무 이행이 되는지를 대법원 2006. 6. 30. 선고 2006다19672 판결, 상법 제646조의2, 그리고 고지 방해 예외 규정 순서로 정리했습니다. 사례는 익명으로 재구성했습니다.","body":"안녕하세요, 날마다 영업 라디오 디제이 하루입니다. 평일 밤 9시 「분쟁사례·판례 공부」 Ep.01입니다. '설계사에게만 말한 병력'이 고지의무 이행이 되는지를 대법원 2006. 6. 30. 선고 2006다19672 판결, 상법 제646조의2, 그리고 고지 방해 예외 규정 순서로 정리했습니다. 사례는 익명으로 재구성했습니다.","keywords":["판례","고지의무","상법 제646조의2"],"points":[],"sources":["대법원 2006. 6. 30. 선고 2006다19672, 19689 판결","대법원 1998. 11. 27. 선고 98다32564 / 1979. 10. 30. 선고 79다1234 / 2007. 6. 28. 선고 2006다69837","대법원 2024. 11. 28. 선고 2022다238633","상법 제646조의2(보험대리상 등의 권한)"],"timeline":[{"t":"00:00","label":"오프닝 및 고지"},{"t":"00:41","label":"사례"},{"t":"01:16","label":"법원이 본 것 — 고지 수령권"},{"t":"02:17","label":"2014년에 달라진 것 — 상법 제646조의2"},{"t":"03:07","label":"예외 — 고지 기회를 막았다면"},{"t":"04:27","label":"설계사가 지킬 세 가지"},{"t":"05:09","label":"클로징"}],"views":1,"parent":null},{"id":"QtEa2BWBxEI","kind":"short","title":"설계사에게만 말한 병력, 고지의무가 됐을까? 대법원은 아니라고 봤습니다 #Shorts | 날마다 영업 라디오 (DJ 하루)","corner":"쇼츠","cornerFull":"분쟁사례·판례 공부","date":"2026-12-19","duration":null,"durationSec":null,"dj":"하루","expert":"노을","guest":null,"summary":"법원은 설계사에게 고지를 받을 권한이 없다고 봤습니다. 근거는 대법원 2006. 6. 30. 선고 2006다19672 판결입니다. 보험모집인은 보험계약 체결을 중개하는 사람일 뿐, 고지나 통지를 수령할 권한은 없다는 것입니다. 그래서 고객이 설계사에게 한 말은, 회사에 도달한 고지로 자동으로 바뀌지 않습니다.","body":"법원은 설계사에게 고지를 받을 권한이 없다고 봤습니다. 근거는 대법원 2006. 6. 30. 선고 2006다19672 판결입니다. 보험모집인은 보험계약 체결을 중개하는 사람일 뿐, 고지나 통지를 수령할 권한은 없다는 것입니다. 그래서 고객이 설계사에게 한 말은, 회사에 도달한 고지로 자동으로 바뀌지 않습니다.","keywords":["판례","고지의무","보험모집인","분쟁사례","고지수령권","대법원판례","상법제646조의2"],"points":[],"sources":["대법원 2006. 6. 30. 선고 2006다19672, 19689 판결","대법원 1998. 11. 27. 선고 98다32564 / 1979. 10. 30. 선고 79다1234 판결","상법 제646조의2(보험대리상 등의 권한)"],"timeline":[],"views":null,"parent":"aiubMstv0Us"},{"id":"Vojr7bfNQtE","kind":"long","title":"[첫 방송 Ep.01] 간밤 뉴욕증시 랠리·ECB 인상·원달러 1,344.8원 + 연말정산 미리보기 오늘 마감 | 날마다 영업 라디오 (DJ 여름)","corner":"아침 브리핑","cornerFull":"아침 영업 라디오","date":"2026-12-18","duration":"3:27","durationSec":207,"dj":"여름","expert":null,"guest":null,"summary":"2026년 12월 18일 금요일, '날마다 영업 라디오'의 정식 첫 방송입니다. 운전하거나 이동하는 동안 화면을 보지 않고 들으실 수 있도록 만든 약 3분 30초 아침 라디오입니다. 오늘 아침, 차에 오르셔서 시동 걸고 들으시면 됩니다.","body":"2026년 12월 18일 금요일, '날마다 영업 라디오'의 정식 첫 방송입니다. 운전하거나 이동하는 동안 화면을 보지 않고 들으실 수 있도록 만든 약 3분 30초 아침 라디오입니다. 오늘 아침, 차에 오르셔서 시동 걸고 들으시면 됩니다.","keywords":["연말정산","환율"],"points":[],"sources":["Reuters, \"Stocks rally with AI-linked shares, euro up after ECB hike\" (2026-12-17 뉴욕 마감)","연합뉴스, \"원/달러 환율, 이틀간 30원 급등 후 하락…1,344.8원\" (2026-12-17 16:22)","국세청 보도참고자료, \"연말정산 꼼꼼하게 챙겨서 혜택으로 돌려받으세요\" (2026-12-16)","국세청, \"13월의 월급, 나는 얼마나 받을까? — 연말정산 미리보기\" (정책브리핑, 이용기간 2026.10.28.~12.18.)","홈택스 연말정산 미리보기"],"timeline":[{"t":"00:00","label":"오프닝 — 정식 첫 방송 인사"},{"t":"00:23","label":"① 간밤 뉴욕증시 3대 지수 랠리 · ECB 0.25%p 인상 · 영란은행 4% 동결 · 원달러 환율 1,344.8원"},{"t":"01:27","label":"② 연말정산 미리보기 오늘(18일) 마감 — 고객께 보내는 한 줄 안부 팁"},{"t":"02:21","label":"짧은 위로 — 12월 셋째 주 금요일 아침"},{"t":"02:40","label":"클로징 & [광고]"}],"views":1,"parent":null},{"id":"c4oBi8NrV34","kind":"short","title":"연말정산 미리보기 오늘 18일 마감, 고객에게 보낼 한 줄 #Shorts | 날마다 영업 라디오","corner":"쇼츠","cornerFull":"아침 영업 라디오","date":"2026-12-18","duration":null,"durationSec":null,"dj":"여름","expert":null,"guest":null,"summary":"국세청 연말정산 미리보기 서비스가 오늘(12월 18일) 마감됩니다. 미리보기는 오늘 끝나지만 공제 요건은 12월 31일 기준으로 판단됩니다. 오늘 고객님께 딱 한 줄만 보내 보세요. \"연말정산 미리보기 오늘까지래요. 국세청 카톡 받으셨어요?\"","body":"국세청 연말정산 미리보기 서비스가 오늘(12월 18일) 마감됩니다. 미리보기는 오늘 끝나지만 공제 요건은 12월 31일 기준으로 판단됩니다. 오늘 고객님께 딱 한 줄만 보내 보세요. \"연말정산 미리보기 오늘까지래요. 국세청 카톡 받으셨어요?\"","keywords":["연말정산","연말정산미리보기","국세청","홈택스"],"points":[],"sources":["국세청 보도참고자료, \"연말정산 꼼꼼하게 챙겨서 혜택으로 돌려받으세요\" (2026-12-16)","국세청, \"13월의 월급, 나는 얼마나 받을까? — 연말정산 미리보기\" (정책브리핑)"],"timeline":[],"views":14,"parent":"Vojr7bfNQtE"},{"id":"iWZlAv9x2tY","kind":"long","title":"[Ep.01] 복강경과 로봇 보조 수술, 건강보험은 어디까지 | 수술·치료법 공부 (DJ 여름)","corner":"수술·치료법","cornerFull":"수술·치료법 공부","date":"2026-12-18","duration":"3:47","durationSec":227,"dj":"여름","expert":null,"guest":null,"summary":"안녕하세요, 날마다 영업 라디오 DJ 여름입니다. 평일 오전 9시 「수술·치료법 공부」 Ep.01입니다. 복강경 수술(급여)과 로봇 보조 수술(조-961, 비급여)의 차이, 그리고 로봇 보조 수술과 함께 시행한 항목의 급여 인정 범위를 건강보험심사평가원 안내(보험급여과-2125, 2021.4.21.)와 한국보건의료연구원 의료기술재평가 등급 기준으로 정리했습니다.","body":"안녕하세요, 날마다 영업 라디오 DJ 여름입니다. 평일 오전 9시 「수술·치료법 공부」 Ep.01입니다. 복강경 수술(급여)과 로봇 보조 수술(조-961, 비급여)의 차이, 그리고 로봇 보조 수술과 함께 시행한 항목의 급여 인정 범위를 건강보험심사평가원 안내(보험급여과-2125, 2021.4.21.)와 한국보건의료연구원 의료기술재평가 등급 기준으로 정리했습니다.","keywords":["로봇 보조 수술","복강경","건강보험","급여·비급여"],"points":[],"sources":["건강보험심사평가원 보험급여과-2125호(2021.4.21.) 로봇 보조 수술 수반 진료 요양급여 적용 안내","건강보험심사평가원 행위 비급여 목록(로봇 보조 수술, 조961)","한국보건의료연구원 의료기술재평가위원회 로봇 보조 수술 권고 등급"],"timeline":[{"t":"00:00","label":"오프닝 및 고지"},{"t":"00:31","label":"복강경 수술"},{"t":"00:49","label":"로봇 보조 수술"},{"t":"01:08","label":"급여·비급여의 갈림길"},{"t":"01:57","label":"의학적 근거는 어디까지"},{"t":"02:44","label":"현장에서 확인할 세 가지"},{"t":"03:23","label":"클로징"}],"views":4,"parent":null},{"id":"gjCrL5-mK5w","kind":"short","title":"로봇 보조 수술은 전부 비급여? 건강보험 기준 핵심 48초 정리 #Shorts | 날마다 영업 라디오","corner":"쇼츠","cornerFull":"수술·치료법 공부","date":"2026-12-18","duration":null,"durationSec":null,"dj":"여름","expert":null,"guest":null,"summary":"로봇 보조 수술은 건강보험 비급여(조-961)입니다. 다만 로봇 보조 수술과 함께 시행한 행위와 치료재료는 원칙적으로 급여를 적용하지 않되, 질병 치료에 반드시 필요하고 로봇 보조를 전혀 받지 않은 독립적 시술과 재료(예: 심장 수술의 인공심폐순환)는 급여로 인정됩니다. 로봇으로 했다는 이유만으로 모든 항목이 비급여가 되는 것은 아닙니다.","body":"로봇 보조 수술은 건강보험 비급여(조-961)입니다. 다만 로봇 보조 수술과 함께 시행한 행위와 치료재료는 원칙적으로 급여를 적용하지 않되, 질병 치료에 반드시 필요하고 로봇 보조를 전혀 받지 않은 독립적 시술과 재료(예: 심장 수술의 인공심폐순환)는 급여로 인정됩니다. 로봇으로 했다는 이유만으로 모든 항목이 비급여가 되는 것은 아닙니다.","keywords":["로봇 보조 수술","급여·비급여","건강보험","복강경수술","비급여","심평원","수술치료법공부"],"points":[],"sources":["건강보험심사평가원 보험급여과-2125호(2021.4.21.) 로봇 보조 수술 수반 진료 요양급여 적용 안내","건강보험심사평가원 행위 비급여 목록(로봇 보조 수술, 조-961)","한국보건의료연구원 의료기술재평가위원회 로봇 보조 수술 권고 등급"],"timeline":[],"views":30,"parent":"iWZlAv9x2tY"},{"id":"SAeEZqsg7eU","kind":"long","title":"[첫 인터뷰] 영업 20년 박 FC님, 흔들릴 때마다 지킨 한 가지 | 선배 설계사 인터뷰 Ep.01 (DJ 여름)","corner":"인터뷰","cornerFull":"선배 설계사 인터뷰","date":"2026-12-18","duration":"3:51","durationSec":231,"dj":"여름","expert":null,"guest":"박 FC님","summary":"평일 오전 11시, 현장 선배 설계사님의 이야기를 전하는 인터뷰 라디오입니다. 첫 인터뷰는 현장에서 20년 넘게 영업해 오신 박 FC님을 모셨습니다. 질문 다섯, 답변 다섯. 꾸밈없는 이야기 함께 들어 보시죠. (약 3분 50초)","body":"평일 오전 11시, 현장 선배 설계사님의 이야기를 전하는 인터뷰 라디오입니다. 첫 인터뷰는 현장에서 20년 넘게 영업해 오신 박 FC님을 모셨습니다. 질문 다섯, 답변 다섯. 꾸밈없는 이야기 함께 들어 보시죠. (약 3분 50초)","keywords":["선배 설계사 인터뷰","영업 20년","박 FC님"],"points":[],"sources":[],"timeline":[{"t":"00:00","label":"오프닝 — 선배 설계사 인터뷰 코너 첫 방송"},{"t":"00:32","label":"질문 1 — 영업 20년, 가장 중요하게 생각하는 영업 원칙"},{"t":"01:08","label":"질문 2 — 처음 시작할 때 가장 막막했던 순간"},{"t":"01:44","label":"질문 3 — 거절당한 날, 다시 기운 내는 루틴"},{"t":"02:15","label":"질문 4 — 고객 관리와 안부 노하우"},{"t":"02:41","label":"질문 5 — 후배 설계사에게 응원 한마디"},{"t":"03:01","label":"클로징 — 인터뷰 안내 · [광고] · [고지]"}],"views":3,"parent":null},{"id":"lqTF7bJHEdw","kind":"short","title":"영업 20년 박 FC님, 가장 막막했던 순간 어떻게 버텨냈나 #Shorts | 날마다 영업 라디오","corner":"쇼츠","cornerFull":"선배 설계사 인터뷰","date":"2026-12-18","duration":null,"durationSec":null,"dj":"여름","expert":null,"guest":"박 FC님","summary":"\"힘든 날에는 그냥 푹 자고 다음 날 다시 일어납니다. 어제나 전날에 있었던 스트레스는 아침에 다 잊어버리고, 으쌰으쌰 하면서 힘차게 나가는 편입니다.\" 현장에서 20년 넘게 영업해 오신 박 FC님의 답입니다. 질문 다섯, 답변 다섯 — 꾸밈없는 이야기.","body":"\"힘든 날에는 그냥 푹 자고 다음 날 다시 일어납니다. 어제나 전날에 있었던 스트레스는 아침에 다 잊어버리고, 으쌰으쌰 하면서 힘차게 나가는 편입니다.\" 현장에서 20년 넘게 영업해 오신 박 FC님의 답입니다. 질문 다섯, 답변 다섯 — 꾸밈없는 이야기.","keywords":["영업 20년","박 FC님","선배설계사인터뷰","영업라디오","영업의신조"],"points":[],"sources":[],"timeline":[],"views":181,"parent":"SAeEZqsg7eU"},{"id":"UujL8v3T1x4","kind":"long","title":"[Ep.01] 2026년 세법개정안 — 장특공제·종부세·보험모집인 원천징수 | 세법 공부 (DJ 하루)","corner":"세법","cornerFull":"세법 공부","date":"2026-12-18","duration":"5:55","durationSec":355,"dj":"하루","expert":"노을","guest":null,"summary":"안녕하세요, 날마다 영업 라디오 DJ 하루입니다. 평일 오후 3시 「세법 공부」 Ep.01입니다. 2026년 12월 2일 국회를 통과한 세법 개정안 가운데, 현장 상담에서 질문이 나오는 것만 골라 정리했습니다. 장기보유특별공제(거주 중심 전환), 종합부동산세 기본공제·공정시장가액비율, 부양가족 기본공제 요건, 그리고 보험설계사 본인에게 걸리는 원천징수·세액공제 조항입니다.","body":"안녕하세요, 날마다 영업 라디오 DJ 하루입니다. 평일 오후 3시 「세법 공부」 Ep.01입니다. 2026년 12월 2일 국회를 통과한 세법 개정안 가운데, 현장 상담에서 질문이 나오는 것만 골라 정리했습니다. 장기보유특별공제(거주 중심 전환), 종합부동산세 기본공제·공정시장가액비율, 부양가족 기본공제 요건, 그리고 보험설계사 본인에게 걸리는 원천징수·세액공제 조항입니다. 근거는 국회예산정책처 NABO Focus 제187호(2026.12.8.)와 기획재정부 보도자료·보도참고자료, 국회 의안정보시스템 대안 조문입니다.","keywords":["세법","종합부동산세","장기보유특별공제","원천징수","보험모집인","기본공제","부양가족 공제","세액공제"],"points":[],"sources":["국회예산정책처 「NABO Focus」 제187호(2026.12.8.) 표 1~5 — 2026.12.2. 본회의 의결 11건, 부동산·소득·법인·자산 항목, 세수효과","기획재정부 보도자료(2026.11.30.)·보도참고자료(2026.12.3.) — 재경위 수정 내용, 2027년 시행 조세제도","국회 의안정보시스템 — 소득세법 대안 2223414, 조세특례제한법 대안 2223419 (부양가족 기본공제 소득요건 300만 원·총급여 750만 원, 보험모집인 원천징수 3% 유지)","기획재정부 2026년 세법개정안(2026.12.2. 국회 통과분) — 공포 전, 세부 기준은 2027년 1월 시행령에서 확정"],"timeline":[{"t":"00:00","label":"오프닝 및 고지"},{"t":"01:02","label":"큰 방향 세 가지"},{"t":"01:25","label":"장기보유특별공제 — 거주 중심으로"},{"t":"02:25","label":"종합부동산세 — 실거주 1주택 14억"},{"t":"03:20","label":"부양가족 기본공제 요건"},{"t":"03:59","label":"설계사 본인에게 걸리는 조항"},{"t":"04:53","label":"오해 방지 두 가지"},{"t":"05:30","label":"클로징"}],"views":3,"parent":null},{"id":"K6BlQ0FodNk","kind":"short","title":"장기보유특별공제, 2029년부터 살지 않은 집은 0 #Shorts | 날마다 영업 라디오","corner":"쇼츠","cornerFull":"세법 공부","date":"2026-12-18","duration":null,"durationSec":null,"dj":"하루","expert":"노을","guest":null,"summary":"장기보유특별공제, 2029년부터 살지 않은 집은 0","body":"장기보유특별공제, 2029년부터 살지 않은 집은 0","keywords":["장기보유특별공제"],"points":[],"sources":[],"timeline":[],"views":null,"parent":"UujL8v3T1x4"},{"id":"Td7nkeYDBOI","kind":"long","title":"[저녁 첫 방송 Ep.01] 오늘 하루도 수고 많으셨어요 — 퇴근길에 듣는 저녁 위로 | 날마다 영업 라디오 (DJ 하루)","corner":"저녁 위로","cornerFull":"저녁 위로·익명 사연","date":"2026-12-18","duration":"3:52","durationSec":232,"dj":"하루","expert":null,"guest":null,"summary":"'날마다 영업 라디오' 저녁 퇴근길 방송의 첫 방송입니다. 평일 저녁 7시(19:00), 퇴근길에 잠깐 쉬어 가시라고 DJ 하루가 이 목소리로 찾아뵙겠습니다. 운전하거나 이동하는 동안 화면을 보지 않고 들으실 수 있도록 만든 약 4분의 저녁 위로 라디오입니다.","body":"'날마다 영업 라디오' 저녁 퇴근길 방송의 첫 방송입니다. 평일 저녁 7시(19:00), 퇴근길에 잠깐 쉬어 가시라고 DJ 하루가 이 목소리로 찾아뵙겠습니다. 운전하거나 이동하는 동안 화면을 보지 않고 들으실 수 있도록 만든 약 4분의 저녁 위로 라디오입니다.","keywords":["퇴근길"],"points":[],"sources":[],"timeline":[{"t":"00:00","label":"오프닝 — 디제이 하루, 저녁 첫 방송 인사"},{"t":"00:26","label":"이 시간은 여러분과 함께 만드는 방송 — 참여 안내"},{"t":"00:58","label":"① 오늘 하루 어땠어요 — 거절과 빈 일정으로 지친 하루를 인정하는 시간"},{"t":"01:45","label":"여러분의 이야기를 기다리며 — 사연·인터뷰 참여 안내"},{"t":"02:22","label":"② 내일을 위한 한 문장 — 내일 아침, 안부 한 줄 보내 보기 (상품·가입 권유 아님)"},{"t":"02:59","label":"클로징 & 안전운전 인사"},{"t":"03:36","label":"[광고] MyFC 협찬"}],"views":1,"parent":null},{"id":"XnLYUV6hYWI","kind":"short","title":"문득 생각나서요, 요즘 어떻게 지내세요? — 내일을 위한 한 문장 37초 #Shorts | 날마다 영업 라디오 (DJ 하루)","corner":"쇼츠","cornerFull":"저녁 위로·익명 사연","date":"2026-12-18","duration":null,"durationSec":null,"dj":"하루","expert":null,"guest":null,"summary":"내일을 위한 한 문장 — 문득 생각나서요, 요즘 어떻게 지내세요? '날마다 영업 라디오' 저녁 퇴근길 방송 Ep.01 첫 방송의 하이라이트 37초입니다. 오늘 하루를 보낸 설계사에게 건네는 한 줄 — 팔려고 하는 말이 아니라, 생각났다는 말. 그 한 줄이 오래된 사이를 다시 데워 놓습니다.","body":"내일을 위한 한 문장 — 문득 생각나서요, 요즘 어떻게 지내세요?\n'날마다 영업 라디오' 저녁 퇴근길 방송 Ep.01 첫 방송의 하이라이트 37초입니다. 오늘 하루를 보낸 설계사에게 건네는 한 줄 — 팔려고 하는 말이 아니라, 생각났다는 말. 그 한 줄이 오래된 사이를 다시 데워 놓습니다.","keywords":["퇴근길","저녁위로","위로"],"points":[],"sources":[],"timeline":[],"views":3,"parent":"Td7nkeYDBOI"},{"id":"lccAghZR5-A","kind":"long","title":"세일즈맨 응원 프로젝트 ㅣ 보험설계사 FC의 딸이 전하는 \"아빠 힘내세요. 사랑해\"","corner":"응원 프로젝트","cornerFull":"세일즈맨 응원 프로젝트 (2023)","date":"2023-01-20","duration":"30:56","durationSec":1856,"dj":null,"expert":null,"guest":null,"summary":"영업하시는데는 많은 멘탈의 흔들림이 있죠. 그런 힘든 상황에 딸의 응원을 들으면 정말 힘나실 거에요. 매일 매일 듣고 힘내세요. 딸이 전하는 아빠의 응원 메시지, 사랑 메시지 들으시고 매일 매일 힘내세요.","body":"영업하시는데는 많은 멘탈의 흔들림이 있죠. 그런 힘든 상황에 딸의 응원을 들으면 정말 힘나실 거에요. 매일 매일 듣고 힘내세요. 딸이 전하는 아빠의 응원 메시지, 사랑 메시지 들으시고 매일 매일 힘내세요.","keywords":["세일즈맨 응원 프로젝트"],"points":[],"sources":[],"timeline":[],"views":18,"parent":null},{"id":"1JqxZt7UgoU","kind":"long","title":"세일즈맨 응원 프로젝트 ㅣ FP님 힘내세요. 남자 목소리","corner":"응원 프로젝트","cornerFull":"세일즈맨 응원 프로젝트 (2023)","date":"2023-01-12","duration":"37:03","durationSec":2223,"dj":null,"expert":null,"guest":null,"summary":"영업하시는데 많은 어려움이 있으실텐데, 오늘 하루도 힘내시도록 응원 메시지 올려드립니다. 매일 들으면서 힘내세요. 오늘은 보험설계사 FP님들을 대상으로 만들었습니다. 다음에는 다른 호칭의 세일즈맨으로 만들어서 올릴 예정인데, 댓글 많이 달아주시면 호응에 따라 추가로 만들어서 올리겠습니다.^^","body":"영업하시는데 많은 어려움이 있으실텐데, 오늘 하루도 힘내시도록 응원 메시지 올려드립니다. 매일 들으면서 힘내세요. 오늘은 보험설계사 FP님들을 대상으로 만들었습니다. 다음에는 다른 호칭의 세일즈맨으로 만들어서 올릴 예정인데, 댓글 많이 달아주시면 호응에 따라 추가로 만들어서 올리겠습니다.^^","keywords":["세일즈맨 응원 프로젝트"],"points":[],"sources":[],"timeline":[],"views":19,"parent":null},{"id":"t0bzjVo_jbg","kind":"long","title":"세일즈맨 응원 프로젝트 ㅣ FC님 힘내세요. 여자 목소리","corner":"응원 프로젝트","cornerFull":"세일즈맨 응원 프로젝트 (2023)","date":"2023-01-11","duration":"26:19","durationSec":1579,"dj":null,"expert":null,"guest":null,"summary":"영업하시는데 많은 어려움이 있으실텐데, 오늘 하루도 힘내시도록 응원 메시지 올려드립니다. 매일 들으면서 힘내세요. 오늘은 보험설계사 FC님들을 대상으로 만들었습니다. 다음에는 다른 호칭의 세일즈맨으로 만들어서 올릴 예정인데, 댓글 많이 달아주시면 호응에 따라 추가로 만들어서 올리겠습니다.^^","body":"영업하시는데 많은 어려움이 있으실텐데, 오늘 하루도 힘내시도록 응원 메시지 올려드립니다. 매일 들으면서 힘내세요. 오늘은 보험설계사 FC님들을 대상으로 만들었습니다. 다음에는 다른 호칭의 세일즈맨으로 만들어서 올릴 예정인데, 댓글 많이 달아주시면 호응에 따라 추가로 만들어서 올리겠습니다.^^","keywords":["세일즈맨 응원 프로젝트"],"points":[],"sources":[],"timeline":[],"views":26,"parent":null}]};
-  var META = DATA.meta, EPS = DATA.episodes;
-  var byId = {};
-  EPS.forEach(function(e){ byId[e.id] = e; });
+  var EPS = DATA.episodes || [];
+  var COLORS = {};
+  (DATA.meta.corners || []).forEach(function(c){ COLORS[c.key] = c.dot || '#606773'; });
 
-  var cornerMeta = {};
-  META.corners.forEach(function(c){ cornerMeta[c.key] = c; });
-  var CORNER_ORDER = META.corners.map(function(c){ return c.key; });
+  var GROUPS = {
+    brief: ['아침 브리핑', '실전·지식', '영업·관리', '후원사 특집'],
+    study: ['수술·치료법', '세법', '분쟁사례·판례'],
+    story: ['저녁 위로', '주말 매거진', '주말 특집', '인터뷰', '응원 프로젝트'],
+    shorts: ['쇼츠']
+  };
 
+  var state = { cat: 'all', q: '', active: null };
   var $ = function(id){ return document.getElementById(id); };
-  var esc = function(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
-  var norm = function(s){ return (s || '').toLowerCase().replace(/\s+/g, ''); };
+  var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
+  var thumbUrl = function(id){ return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg'; };
+  var shortDate = function(d){ return d ? d.slice(5).replace('-', '. ') + '.' : ''; };
+  var isFav = function(id){ try { return localStorage.getItem('fav:' + id) === '1'; } catch(e){ return false; } };
+  var setFav = function(id, on){ try { if(on) localStorage.setItem('fav:'+id,'1'); else localStorage.removeItem('fav:'+id); } catch(e){} };
 
-  /* ---------------- favorites: one key per episode (fav:<id>) ---------------- */
-  function isFav(id){ try { return localStorage.getItem('fav:' + id) === '1'; } catch(e){ return false; } }
-  function setFav(id, on){
-    try { if (on) localStorage.setItem('fav:' + id, '1'); else localStorage.removeItem('fav:' + id); } catch(e){}
-  }
-
-  /* ---------------- search index (built once) ---------------- */
-  EPS.forEach(function(e){
-    var cast = [];
-    if (e.dj) { cast.push('디제이 ' + e.dj, 'DJ ' + e.dj); }
-    if (e.expert) cast.push('전문가 ' + e.expert);
-    if (e.guest) cast.push(e.guest);
-    var parts = [e.title, e.summary, e.body, e.corner, e.cornerFull, (e.keywords || []).join(' '), cast.join(' '),
-      (e.sources || []).join(' '), (e.points || []).join(' '),
-      (e.timeline || []).map(function(t){ return t.label; }).join(' ')];
-    if (e.parent && byId[e.parent]) parts.push(byId[e.parent].title);
-    e._raw = parts.join(' ').toLowerCase();
-    e._norm = norm(e._raw);
-  });
-
-  /* ---------------- state ---------------- */
-  var state = { q: '', corner: '전체', view: 'latest', activeId: null };
-  try { var savedView = sessionStorage.getItem('dsr:view'); if (savedView === 'corner' || savedView === 'latest') state.view = savedView; } catch(e){}
-
-  var input = $('q'), clearBtn = $('qClear'), listEl = $('main'), resultEl = $('result');
-  var cornerChipsEl = $('cornerChips'), quickChipsEl = $('quickChips');
-  var totalCountEl = $('totalCount');
-
-  totalCountEl.textContent = '공개 ' + META.counts.total + '편';
-  totalCountEl.title = '본편 ' + META.counts.long + '편 · 쇼츠 ' + META.counts.short + '편';
-
-  /* ---------------- chips ---------------- */
-  var cornerKeys = ['전체'].concat(CORNER_ORDER).concat(['저장한 편']);
-  cornerChipsEl.innerHTML = cornerKeys.map(function(k){
-    var cm = cornerMeta[k];
-    var dot = cm ? '<i class="dot" style="--dot:' + cm.dot + ';--dot-dark:' + cm.dotDark + '"></i>' : '';
-    var pressed = state.corner === k;
-    return '<button class="chip" type="button" role="tab" data-corner="' + esc(k) + '" aria-selected="' + pressed + '">' + dot + esc(k) + '<span class="n" data-n="' + esc(k) + '"></span></button>';
-  }).join('');
-
-  var QUICK = META.quickChips || [];
-  quickChipsEl.innerHTML = QUICK.map(function(k){
-    return '<button class="chip" type="button" data-quick="' + esc(k) + '" aria-pressed="false">' + esc(k) + '</button>';
-  }).join('');
-
-  cornerChipsEl.addEventListener('click', function(ev){
-    var b = ev.target.closest('[data-corner]');
-    if (!b) return;
-    state.corner = b.getAttribute('data-corner');
-    render();
-    listEl.scrollIntoView({ block: 'nearest' });
-  });
-  quickChipsEl.addEventListener('click', function(ev){
-    var b = ev.target.closest('[data-quick]');
-    if (!b) return;
-    var k = b.getAttribute('data-quick');
-    if (input.value.trim() === k && state.q === k) { input.value = ''; state.q = ''; }
-    else { input.value = k; state.q = k; }
-    state.corner = '전체';
-    render();
-  });
-
-  document.querySelectorAll('.seg-btn').forEach(function(b){
-    b.addEventListener('click', function(){
-      state.view = b.getAttribute('data-view');
-      try { sessionStorage.setItem('dsr:view', state.view); } catch(e){}
-      render();
+  function filtered(){
+    var q = state.q.trim().toLowerCase();
+    return EPS.filter(function(e){
+      if (state.cat === 'saved' && !isFav(e.id)) return false;
+      if (GROUPS[state.cat] && GROUPS[state.cat].indexOf(e.corner) < 0) return false;
+      if (!q) return true;
+      var hay = [e.title, e.summary, e.body, e.corner, e.cornerFull, (e.keywords||[]).join(' ')].join(' ').toLowerCase();
+      return hay.indexOf(q) >= 0;
     });
-  });
-
-  /* ---------------- search input ---------------- */
-  var timer = null;
-  input.addEventListener('input', function(){
-    if (timer) clearTimeout(timer);
-    timer = setTimeout(function(){ state.q = input.value; render(); }, 40);
-  });
-  clearBtn.addEventListener('click', function(){
-    input.value = ''; state.q = ''; render(); input.focus();
-  });
-
-  /* ---------------- helpers ---------------- */
-  function fmtDate(iso){
-    var p = (iso || '').split('-');
-    if (p.length !== 3) return iso || '';
-    var y = p[0], m = parseInt(p[1], 10), d = parseInt(p[2], 10);
-    if (y === '2026') return m + '. ' + d + '.';
-    return y + '. ' + m + '. ' + d + '.';
-  }
-  function fmtDur(e){
-    if (e.duration) return e.duration;
-    if (e.durationSec) return Math.floor(e.durationSec / 60) + ':' + String(e.durationSec % 60).padStart(2, '0');
-    return '';
-  }
-  function tokens(){
-    return input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  }
-  function matches(e, tk){
-    for (var i = 0; i < tk.length; i++){
-      var t = tk[i], n = norm(t);
-      if (e._raw.indexOf(t) === -1 && (!n || e._norm.indexOf(n) === -1)) return false;
-    }
-    return true;
   }
 
-  /* ---------------- rendering ---------------- */
-  function castBits(e){
-    var bits = [];
-    if (e.kind === 'short') bits.push('쇼츠');
-    if (e.duration) bits.push(e.duration);
-    if (e.dj) bits.push('DJ ' + e.dj + (e.expert ? ' × ' + e.expert : ''));
-    if (e.guest) bits.push(e.guest);
-    return bits;
-  }
-
-  function cardHtml(e){
-    var cm = cornerMeta[e.corner] || { dot: '#888', dotDark: '#aaa' };
-    var bits = castBits(e).map(function(b){ return '<span>' + esc(b) + '</span>'; }).join('<span class="sep">·</span>');
-    return '<button class="card ep" type="button" data-id="' + esc(e.id) + '">' +
-      '<span class="ep-top"><span class="ctag"><i class="dot" style="--dot:' + cm.dot + ';--dot-dark:' + cm.dotDark + '"></i>' + esc(e.corner) + '</span>' +
-      '<span class="date">' + esc(fmtDate(e.date)) + '</span></span>' +
-      '<span class="ep-title">' + esc(e.title) + '</span>' +
-      '<span class="ep-meta">' + bits + (isFav(e.id) ? '<span class="favmark">저장됨</span>' : '') + '</span>' +
-      '</button>';
+  function renderHero(items){
+    var wrap = $('heroWrap');
+    if (state.q.trim() || state.cat !== 'all' || !items.length) { wrap.innerHTML = ''; return; }
+    var e = items[0];
+    var cast = [e.dj ? 'DJ ' + e.dj : '', e.expert ? '× ' + e.expert : ''].filter(Boolean).join(' ');
+    wrap.innerHTML =
+      '<div class="hero">' +
+        '<div class="hero-thumb">' +
+          '<img src="' + thumbUrl(e.id) + '" alt="">' +
+          '<span class="hero-badge">최신 방송</span>' +
+          (e.duration ? '<span class="hero-dur">' + esc(e.duration) + '</span>' : '') +
+        '</div>' +
+        '<div class="hero-body">' +
+          '<div class="hero-meta">' + esc(e.corner) + ' · ' + esc(shortDate(e.date)) + (cast ? ' · ' + esc(cast) : '') + '</div>' +
+          '<h2 class="hero-title">' + esc(e.title) + '</h2>' +
+          '<p class="hero-desc">' + esc(e.summary || '') + '</p>' +
+          '<div class="hero-cta">' +
+            '<a class="btn-primary" href="https://www.youtube.com/watch?v=' + encodeURIComponent(e.id) + '" target="_blank" rel="noopener">바로 듣기</a>' +
+            '<button class="btn-sub" type="button" data-open="' + esc(e.id) + '">요약 보기</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    var b = wrap.querySelector('[data-open]');
+    if (b) b.addEventListener('click', function(){ openSheet(e); });
   }
 
   function render(){
-    var tk = tokens();
-    var searched = EPS.filter(function(e){ return matches(e, tk); });
-
-    // chip counts (after search, before corner filter)
-    var counts = { '전체': searched.length, '저장한 편': searched.filter(function(e){ return isFav(e.id); }).length };
-    searched.forEach(function(e){ counts[e.corner] = (counts[e.corner] || 0) + 1; });
-    cornerChipsEl.querySelectorAll('[data-n]').forEach(function(el){
-      var k = el.getAttribute('data-n');
-      var n = counts[k] || 0;
-      el.textContent = n ? String(n) : '';
-    });
-    cornerChipsEl.querySelectorAll('[data-corner]').forEach(function(b){
-      b.setAttribute('aria-selected', b.getAttribute('data-corner') === state.corner ? 'true' : 'false');
-    });
-
-    var list = searched;
-    if (state.corner === '저장한 편') list = list.filter(function(e){ return isFav(e.id); });
-    else if (state.corner !== '전체') list = list.filter(function(e){ return e.corner === state.corner; });
-
-    // view buttons
-    document.querySelectorAll('.seg-btn').forEach(function(b){
-      b.setAttribute('aria-pressed', b.getAttribute('data-view') === state.view ? 'true' : 'false');
-    });
-
-    // result line
-    var q = input.value.trim();
-    if (q || state.corner !== '전체') resultEl.textContent = '결과 ' + list.length + '편';
-    else resultEl.textContent = '전체 ' + list.length + '편';
-
-    // quick chip pressed state
-    quickChipsEl.querySelectorAll('[data-quick]').forEach(function(b){
-      b.setAttribute('aria-pressed', (q && b.getAttribute('data-quick') === q) ? 'true' : 'false');
-    });
-    clearBtn.hidden = !input.value;
-
-    if (!list.length){
-      listEl.innerHTML = emptyHtml(q);
+    var items = filtered();
+    renderHero(items);
+    $('countLabel').textContent = (state.cat === 'all' && !state.q.trim() ? '전체 ' : '검색 결과 ') + items.length + '편';
+    var listItems = (state.cat === 'all' && !state.q.trim()) ? items.slice(1) : items;
+    var box = $('list');
+    if (!listItems.length) {
+      box.innerHTML = '<div class="empty" style="grid-column:1/-1;">조건에 맞는 방송이 없어요.</div>';
       return;
     }
-
-    if (state.view === 'corner'){
-      var html = '';
-      CORNER_ORDER.forEach(function(ck){
-        var items = list.filter(function(e){ return e.corner === ck; });
-        if (!items.length) return;
-        var cm = cornerMeta[ck] || { dot: '#888', dotDark: '#aaa' };
-        html += '<h2 class="group-head"><i class="dot" style="--dot:' + cm.dot + ';--dot-dark:' + cm.dotDark + '"></i>' + esc((cm.label || ck)) + '<span class="n">' + items.length + '편</span></h2>';
-        html += '<div class="list">' + items.map(cardHtml).join('') + '</div>';
-      });
-      listEl.innerHTML = html;
-    } else {
-      listEl.innerHTML = '<div class="list">' + list.map(cardHtml).join('') + '</div>';
-    }
-  }
-
-  function emptyHtml(q){
-    if (q) {
-      return '<div class="empty"><p>‘' + esc(q) + '’에 맞는 방송이 없어요.<br>다른 키워드로 찾아보거나 검색을 지워 보세요.</p><button class="btn small" type="button" data-reset>검색 지우기</button></div>';
-    }
-    if (state.corner === '저장한 편') {
-      return '<div class="empty"><p>아직 저장한 편이 없어요.<br>방송을 열어 아래 ‘저장’을 누르면 여기에 모입니다.</p></div>';
-    }
-    return '<div class="empty"><p>이 코너에는 아직 공개된 방송이 없어요.</p></div>';
-  }
-
-  listEl.addEventListener('click', function(ev){
-    var reset = ev.target.closest('[data-reset]');
-    if (reset) { input.value = ''; state.q = ''; state.corner = '전체'; render(); return; }
-    var card = ev.target.closest('.card.ep');
-    if (card) openSheet(card.getAttribute('data-id'));
-  });
-
-  /* ---------------- detail sheet ---------------- */
-  var sheet = $('sheet'), scrim = $('scrim'), sheetScroll = $('sheetScroll');
-  var lastFocus = null;
-
-  function openSheet(id){
-    var e = byId[id];
-    if (!e) return;
-    state.activeId = id;
-    var cm = cornerMeta[e.corner] || { dot: '#888', dotDark: '#aaa' };
-    $('sheetDot').style.setProperty('--dot', cm.dot);
-    $('sheetDot').style.setProperty('--dot-dark', cm.dotDark);
-    $('sheetCornerText').textContent = e.corner;
-
-    $('sheetTitle').textContent = e.title;
-
-    var metaBits = [fmtDate(e.date)];
-    if (e.duration) metaBits.push(e.duration);
-    if (e.kind === 'short') metaBits.push('쇼츠');
-    if (e.views != null) metaBits.push('조회수 ' + e.views.toLocaleString('ko-KR') + '회');
-    $('sheetMeta').innerHTML = metaBits.map(function(b){ return '<span>' + esc(b) + '</span>'; }).join('<span class="sep">·</span>');
-
-    var cast = [];
-    if (e.dj) cast.push('DJ ' + e.dj);
-    if (e.expert) cast.push('전문가 ' + e.expert);
-    if (e.guest) cast.push('게스트 ' + e.guest);
-    $('sheetCast').textContent = cast.join(' · ');
-    $('sheetCast').hidden = !cast.length;
-
-    $('sheetSummary').textContent = e.summary;
-
-    var bodyEl = $('sheetBody'), moreEl = $('sheetMore');
-    if (e.body && e.body.trim() && e.body.trim() !== e.summary.trim()){
-      bodyEl.textContent = e.body;
-      moreEl.hidden = false;
-      moreEl.open = false;
-    } else { moreEl.hidden = true; }
-
-    $('sheetKw').innerHTML = (e.keywords || []).map(function(k){
-      return '<button class="kw-chip" type="button" data-kw="' + esc(k) + '">' + esc(k) + '</button>';
+    box.innerHTML = listItems.map(function(e){
+      var dot = COLORS[e.corner] || '#606773';
+      var cast = [e.dj ? 'DJ ' + e.dj : '', e.expert ? '× ' + e.expert : ''].filter(Boolean).join(' ');
+      return '<button class="card" type="button" data-id="' + esc(e.id) + '">' +
+        '<div class="thumb">' +
+          '<img loading="lazy" src="' + thumbUrl(e.id) + '" alt="">' +
+          (e.duration ? '<span class="thumb-dur">' + esc(e.duration) + '</span>' : '') +
+        '</div>' +
+        '<div class="info">' +
+          '<div class="tag-line"><span class="dot" style="background:' + dot + '"></span>' + esc(e.corner) + ' · ' + esc(shortDate(e.date)) + '</div>' +
+          '<div class="ep-title">' + esc(e.title) + '</div>' +
+          '<div class="ep-sub">' + esc(cast || (e.kind === 'short' ? '쇼츠' : '라디오')) + (isFav(e.id) ? '<span class="saved-badge">저장됨</span>' : '') + '</div>' +
+        '</div>' +
+      '</button>';
     }).join('');
-
-    var pts = e.points || [];
-    $('sheetPointsWrap').hidden = !pts.length;
-    $('sheetPoints').innerHTML = pts.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('');
-
-    var tl = e.timeline || [];
-    $('sheetTlWrap').hidden = !tl.length;
-    $('sheetTlCount').textContent = tl.length ? tl.length + '개' : '';
-    $('sheetTl').innerHTML = tl.map(function(t){ return '<li><span class="t">' + esc(t.t) + '</span><span>' + esc(t.label) + '</span></li>'; }).join('');
-    $('sheetTlWrap').open = false;
-
-    var src = e.sources || [];
-    $('sheetSrcWrap').hidden = !src.length;
-    $('sheetSrc').innerHTML = src.map(function(s){ return '<li>' + esc(s) + '</li>'; }).join('');
-
-    if (e.parent && byId[e.parent]){
-      $('sheetParent').hidden = false;
-      $('sheetParent').innerHTML = '<button class="parent-link" type="button" data-parent="' + esc(e.parent) + '">본편 보기: ' + esc(byId[e.parent].title) + '</button>';
-    } else {
-      $('sheetParent').hidden = true;
-      $('sheetParent').innerHTML = '';
-    }
-
-    updateFavBtn();
-
-    $('ytBtn').setAttribute('href', 'https://youtu.be/' + e.id);
-
-    lastFocus = document.activeElement;
-    scrim.hidden = false; sheet.hidden = false;
-    sheetScroll.scrollTop = 0;
-    requestAnimationFrame(function(){
-      scrim.classList.add('show');
-      sheet.classList.add('open');
-      document.body.classList.add('locked');
-      $('sheetClose').focus({ preventScroll: true });
+    box.querySelectorAll('.card').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var id = btn.dataset.id;
+        var found = EPS.find(function(x){ return x.id === id; });
+        if (found) openSheet(found);
+      });
     });
-
-    // push a history entry so the phone's back button closes the sheet
-    try {
-      if (!(history.state && history.state.dsrSheet)) history.pushState({ dsrSheet: id }, '');
-    } catch(err){}
   }
 
-  function closeSheet(fromPop){
-    if (sheet.hidden) return;
-    sheet.classList.remove('open');
-    scrim.classList.remove('show');
+  function openSheet(e){
+    state.active = e;
+    $('sheetTag').innerHTML = '<span class="dot" style="background:' + (COLORS[e.corner]||'#606773') + '"></span>' + esc(e.cornerFull || e.corner);
+    $('sheetImg').src = thumbUrl(e.id);
+    $('sheetTitle').textContent = e.title;
+    $('sheetMeta').textContent = [e.date, e.duration, e.dj ? 'DJ ' + e.dj : '', e.expert ? '전문가 ' + e.expert : ''].filter(Boolean).join(' · ');
+    $('sheetSum').textContent = e.body || e.summary || '';
+    var pts = e.points || [];
+    $('sheetPtsWrap').hidden = !pts.length;
+    $('sheetPts').innerHTML = pts.map(function(p){ return '<li>' + esc(p) + '</li>'; }).join('');
+    $('ytBtn').href = 'https://www.youtube.com/watch?v=' + encodeURIComponent(e.id);
+    $('favBtn').textContent = isFav(e.id) ? '저장됨' : '저장';
+    $('scrim').hidden = false;
+    $('sheet').hidden = false;
+    document.body.classList.add('locked');
+  }
+  function closeSheet(){
+    $('scrim').hidden = true;
+    $('sheet').hidden = true;
     document.body.classList.remove('locked');
-    state.activeId = null;
-    var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var delay = mq.matches ? 0 : 200;
-    setTimeout(function(){
-      if (!sheet.classList.contains('open')) { sheet.hidden = true; scrim.hidden = true; }
-    }, delay);
-    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch(err){} lastFocus = null; }
-    if (!fromPop) {
-      try { if (history.state && history.state.dsrSheet) history.back(); } catch(err){}
-    }
+    state.active = null;
   }
 
-  function updateFavBtn(){
-    var id = state.activeId; if (!id) return;
-    var on = isFav(id);
-    var b = $('favBtn');
-    b.setAttribute('aria-pressed', on ? 'true' : 'false');
-    b.textContent = on ? '저장됨' : '저장';
-  }
-
-  $('favBtn').addEventListener('click', function(){
-    var id = state.activeId; if (!id) return;
-    var on = !isFav(id);
-    setFav(id, on);
-    updateFavBtn();
+  $('tabs').querySelectorAll('.tab').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      $('tabs').querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b === btn); });
+      state.cat = btn.dataset.cat;
+      render();
+    });
+  });
+  $('q').addEventListener('input', function(){
+    state.q = $('q').value;
+    $('clearBtn').classList.toggle('show', !!state.q.trim());
     render();
   });
-
-  $('sheetClose').addEventListener('click', function(){ closeSheet(false); });
-  scrim.addEventListener('click', function(){ closeSheet(false); });
-  document.addEventListener('keydown', function(ev){
-    if (ev.key === 'Escape' && !sheet.hidden) closeSheet(false);
+  $('clearBtn').addEventListener('click', function(){
+    $('q').value = ''; state.q = ''; $('clearBtn').classList.remove('show'); render();
   });
-  window.addEventListener('popstate', function(){
-    if (!sheet.hidden) closeSheet(true);
-  });
-
-  sheet.addEventListener('click', function(ev){
-    var kw = ev.target.closest('[data-kw]');
-    if (kw) {
-      var k = kw.getAttribute('data-kw');
-      input.value = k; state.q = k; state.corner = '전체';
-      closeSheet(false);
-      render();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      return;
-    }
-    var par = ev.target.closest('[data-parent]');
-    if (par) { openSheet(par.getAttribute('data-parent')); }
-  });
-
-  /* keep the list in sync if favorites were changed elsewhere (e.g. from another device) */
-  window.addEventListener('storage', function(ev){
-    if (ev.key && ev.key.indexOf('fav:') === 0) render();
+  $('scrim').addEventListener('click', closeSheet);
+  $('closeBtn').addEventListener('click', closeSheet);
+  $('favBtn').addEventListener('click', function(){
+    if (!state.active) return;
+    var next = !isFav(state.active.id);
+    setFav(state.active.id, next);
+    $('favBtn').textContent = next ? '저장됨' : '저장';
+    render();
   });
 
   render();
