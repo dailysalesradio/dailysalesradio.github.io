@@ -96,6 +96,21 @@ button { appearance: none; border: 0; background: none; font: inherit; color: in
   font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap;
 }
 .tab.active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.subtabs {
+  display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none;
+  padding: 0 0 12px;
+}
+.subtabs::-webkit-scrollbar { display: none; }
+.subtabs[hidden] { display: none; }
+.subtab {
+  flex: none; height: 32px; padding: 0 12px; border-radius: 999px;
+  background: var(--fill); color: var(--muted);
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.subtab.active {
+  background: var(--surface); color: var(--text);
+  box-shadow: 0 0 0 1.5px var(--accent) inset;
+}
 
 /* Hero Featured Card */
 .hero {
@@ -251,6 +266,7 @@ button { appearance: none; border: 0; background: none; font: inherit; color: in
     <button class="tab" data-cat="shorts" type="button">쇼츠</button>
     <button class="tab" data-cat="saved" type="button">저장한 편</button>
   </nav>
+  <nav class="subtabs" id="subtabs" aria-label="세부 분류" hidden></nav>
 
   <section id="heroWrap"></section>
 
@@ -303,7 +319,7 @@ button { appearance: none; border: 0; background: none; font: inherit; color: in
     shorts: ['쇼츠']
   };
 
-  var state = { cat: 'all', q: '', active: null };
+  var state = { cat: 'all', sub: 'all', q: '', active: null };
   var $ = function(id){ return document.getElementById(id); };
   var esc = function(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); };
   var thumbUrl = function(id){ return 'https://i.ytimg.com/vi/' + encodeURIComponent(id) + '/mqdefault.jpg'; };
@@ -311,11 +327,34 @@ button { appearance: none; border: 0; background: none; font: inherit; color: in
   var isFav = function(id){ try { return localStorage.getItem('fav:' + id) === '1'; } catch(e){ return false; } };
   var setFav = function(id, on){ try { if(on) localStorage.setItem('fav:'+id,'1'); else localStorage.removeItem('fav:'+id); } catch(e){} };
 
+  function renderSubtabs(){
+    var bar = $('subtabs');
+    var list = GROUPS[state.cat];
+    if (!list || list.length <= 1) { bar.hidden = true; bar.innerHTML = ''; return; }
+    bar.hidden = false;
+    var items = ['all'].concat(list);
+    bar.innerHTML = items.map(function(k){
+      var label = k === 'all' ? '전체' : k;
+      var active = state.sub === k ? ' active' : '';
+      return '<button class="subtab' + active + '" data-sub="' + esc(k) + '" type="button">' + esc(label) + '</button>';
+    }).join('');
+    bar.querySelectorAll('.subtab').forEach(function(btn){
+      btn.addEventListener('click', function(){
+        state.sub = btn.dataset.sub;
+        renderSubtabs();
+        render();
+      });
+    });
+  }
+
   function filtered(){
     var q = state.q.trim().toLowerCase();
     return EPS.filter(function(e){
       if (state.cat === 'saved' && !isFav(e.id)) return false;
-      if (GROUPS[state.cat] && GROUPS[state.cat].indexOf(e.corner) < 0) return false;
+      if (GROUPS[state.cat]) {
+        if (state.sub !== 'all') { if (e.corner !== state.sub) return false; }
+        else if (GROUPS[state.cat].indexOf(e.corner) < 0) return false;
+      }
       if (!q) return true;
       var hay = [e.title, e.summary, e.body, e.corner, e.cornerFull, (e.keywords||[]).join(' ')].join(' ').toLowerCase();
       return hay.indexOf(q) >= 0;
@@ -409,6 +448,8 @@ button { appearance: none; border: 0; background: none; font: inherit; color: in
     btn.addEventListener('click', function(){
       $('tabs').querySelectorAll('.tab').forEach(function(b){ b.classList.toggle('active', b === btn); });
       state.cat = btn.dataset.cat;
+      state.sub = 'all';
+      renderSubtabs();
       render();
     });
   });
